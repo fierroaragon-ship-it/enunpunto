@@ -55,7 +55,7 @@ Nueva sección **Residence** basada exclusivamente en el caso de referencia Vala
 ## Web comercial
 
 Desde la raíz de P15, ejecuta `node commercial/server.mjs` y abre
-http://127.0.0.1:4175. Las rutas son `/` (ES), `/en/`, `/de/` y `/ru/`.
+http://127.0.0.1:4175. Las rutas son `/` (ES), `/en`, `/de` y `/ru`.
 El servidor comercial es independiente del servidor de Home/Residence (4173)
 y de Central (4174). Usa Node.js 20+ y no requiere dependencias.
 
@@ -69,3 +69,15 @@ El formulario prepara un archivo de consulta descargable en el navegador. Al
 configurar `ENUNPUNTO_CONTACT_EMAIL` con el correo comercial autorizado, también
 ofrece abrir la consulta en el cliente de correo. El sitio no almacena ni envía
 datos del formulario por su cuenta.
+
+### Aplicación web de GitHub y Vercel
+
+La entrada de Next.js sirve la misma web comercial en `/`, `/en`, `/de` y
+`/ru`. Las páginas de servicios existentes conservan sus rutas y `/es`
+redirige a `/`. Para ejecutar la aplicación completa, usa `npm ci` y
+`npm run web:dev` (http://localhost:3000). Para producción usa
+`npm run build` y `npm run web:start`.
+
+En Vercel se puede reutilizar `NEXT_PUBLIC_SITE_URL` para el dominio principal
+y `CONTACT_EMAIL` para el destinatario comercial. Si no hay dominio
+configurado, el sitio de producción en Vercel toma su dominio de producción.

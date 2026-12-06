@@ -1,6 +1,6 @@
 import { copy } from './content.mjs';
 
-export const routes = { es: '/', en: '/en/', de: '/de/', ru: '/ru/' };
+export const routes = { es: '/', en: '/en', de: '/de', ru: '/ru' };
 const anchors = ['services', 'engineering', 'automation', 'residential', 'business', 'ecosystem', 'contact'];
 const languages = { es: 'Español', en: 'English', de: 'Deutsch', ru: 'Русский' };
 
@@ -66,8 +66,8 @@ export function render(lang, origin, recipient) {
 <title>ENUNPUNTO | ${t.description.replace(/\.$/,'')}</title>
 <meta name="description" content="${t.description}"><meta name="theme-color" content="#f4f8fc">
 <meta property="og:title" content="ENUNPUNTO | Connectivity & Automation"><meta property="og:description" content="${t.description}">
-<meta property="og:type" content="website">
-${alternate}<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>
+<meta property="og:type" content="website"><link rel="icon" href="/icons/favicon.svg">
+${alternate}<link rel="stylesheet" href="/commercial/site.css"><script type="module" src="/commercial/site.js"></script></head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
 <div class="curtain" aria-hidden="true"><i></i><i></i></div>
@@ -82,23 +82,23 @@ ${alternate}<link rel="stylesheet" href="/site.css"><script type="module" src="/
 <main id="main">
 <section class="hero"><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow">NETWORK ENGINEERING & AUTOMATION</p>
-<h1>Everything starts with a <em>strong connection.</em></h1>
+<h1 lang="en">Everything starts with a <em>strong connection.</em></h1>
 <p class="lede">${t.intro}</p><div class="actions"><a class="button primary" href="#contact">${t.contact}</a><a class="button secondary" href="#services">${t.explore}</a></div></div>
 <div class="hero-art" aria-hidden="true"><div class="orbit orbit-outer"></div><div class="orbit orbit-mid"></div><div class="orbit orbit-inner"></div><div class="crosshair"></div>${symbol}<i class="point point-a"></i><i class="point point-b"></i><i class="point point-c"></i></div>
 </div></section>
-<section id="services" class="section wrap"><div class="heading"><h2>Core capabilities</h2><p>${t.core}</p></div>
-<div class="capabilities">${capabilityNames.map((name,index) => `<a class="capability" href="#${['engineering','automation','business','residential'][index]}"><span class="glyph glyph-${index}" aria-hidden="true">${['⌁','✦','▦','◎'][index]}</span><h3>${name}</h3><p>${t.capabilities[index]}</p></a>`).join('')}</div></section>
+<section id="services" class="section wrap"><div class="heading"><h2 lang="en">Core capabilities</h2><p>${t.core}</p></div>
+<div class="capabilities">${capabilityNames.map((name,index) => `<a class="capability" href="#${['engineering','automation','business','residential'][index]}"><span class="glyph" aria-hidden="true">${['⌁','✦','▦','◎'][index]}</span><h3>${name}</h3><p>${t.capabilities[index]}</p></a>`).join('')}</div></section>
 <section id="engineering" class="engineering"><div class="wrap section engineering-grid">
-<div><h2>Wi-Fi Engineering</h2><p>${t.rf}</p><div class="switcher" aria-label="${t.nav[1]}">${t.views.map((name,index) => `<button type="button" aria-pressed="${index===0}" aria-controls="rf-view-${index}" data-view="${index}">${name}</button>`).join('')}</div>
+<div><h2 lang="en">Wi-Fi Engineering</h2><p>${t.rf}</p><div class="switcher" aria-label="${t.nav[1]}">${t.views.map((name,index) => `<button type="button" aria-pressed="${index===0}" aria-controls="rf-view-${index}" data-view="${index}">${name}</button>`).join('')}</div>
 ${t.rfNotes.map((note,index) => `<p id="rf-view-${index}" data-note="${index}" ${index?'hidden':''}>${note}</p>`).join('')}</div>
 <figure><figcaption>${t.sample}</figcaption><div data-map="0">${map()}</div><div data-map="1" hidden>${map(true)}</div><div class="legend"><span>${t.signalEnds[0]}</span><i role="img" aria-label="${t.signal}"></i><span>${t.signalEnds[1]}</span></div></figure>
 </div></section>
-<div class="wrap section details">${detailSections.map(([id,title,body,tags],index) => `<section id="${id}" class="detail"><div class="detail-icon glyph" aria-hidden="true">${['✦','◎','▦'][index]}</div><div><h2>${title}</h2><p>${body}</p></div><ul class="tags" lang="en">${tags.map(tag=>`<li>${tag}</li>`).join('')}</ul></section>`).join('')}</div>
-<section id="ecosystem" class="ecosystem"><div class="wrap section"><div class="heading"><h2>Selected work</h2><p>${t.ecosystem}</p></div><div class="demos">
+<div class="wrap section details"><img class="property-photo" src="/images/modern-home.jpg" width="1200" height="800" alt="" loading="lazy" decoding="async">${detailSections.map(([id,title,body,tags],index) => `<section id="${id}" class="detail"><div class="detail-icon glyph" aria-hidden="true">${['✦','◎','▦'][index]}</div><div><h2 lang="en">${title}</h2><p>${body}</p></div><ul class="tags" lang="en">${tags.map(tag=>`<li>${tag}</li>`).join('')}</ul></section>`).join('')}</div>
+<section id="ecosystem" class="ecosystem"><div class="wrap section"><div class="heading"><h2 lang="en">Selected work</h2><p>${t.ecosystem}</p></div><div class="demos">
 ${['Home','Residence','Central'].map((name,index) => `<article><div class="demo-screen demo-${index}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>${name}</h3><p>${t.demos[index]}</p></article>`).join('')}</div></div></section>
-<section id="process" class="wrap section"><h2>How we work</h2><ol class="process">${t.process.map(([name,body])=>`<li><h3>${name}</h3><p>${body}</p></li>`).join('')}</ol></section>
+<section id="process" class="wrap section"><h2 lang="en">How we work</h2><ol class="process">${t.process.map(([name,body])=>`<li><h3>${name}</h3><p>${body}</p></li>`).join('')}</ol></section>
 <section id="contact" class="contact"><div class="wrap section contact-grid">
-<div><h2>Let's connect.</h2><p>${t.prompt}</p>${globe()}</div>
+<div><h2 lang="en">Let's connect.</h2><p>${t.prompt}</p>${globe()}</div>
 <form data-recipient="${recipient}" data-ready="${t.ready}" data-mail-ready="${t.mailReady}">
 <label>${t.fields[0]}<input name="name" autocomplete="name" maxlength="100" required></label>
 <label>${t.fields[1]}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
