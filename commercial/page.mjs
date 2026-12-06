@@ -1,7 +1,7 @@
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, pageKeys } from './navigation.mjs';
-import { opening, polish, infrastructureArt, rfArt } from './polish.mjs';
+import { opening, polish, infrastructureArt, rfArt, serviceCta } from './polish.mjs';
 import { sceneCopy } from './scene-copy.mjs';
 import { refinement } from './refinement-copy.mjs';
 import { automationExperience, seniorExperience, careExperience, businessExperience, rfDetails } from './experiences.mjs';
@@ -165,7 +165,11 @@ function contact(lang,e,t,r,recipient) {
     </div></section>`;
 }
 
-function contactStrip(lang,e) {
+function contactStrip(lang,e,page) {
+  const cta = serviceCta[page];
+  if (cta) return `<section class="contact-strip contact-strip-service"><div class="wrap reveal">
+    <a class="button primary" href="${pathForPage(lang,'contact')}?project=${cta.topic}#inquiry">${cta[lang]}</a>
+    </div></section>`;
   return `<section class="contact-strip"><div class="wrap reveal"><h2>${e.labels.talk}</h2>${action(lang,'contact',e.titles[6])}</div></section>`;
 }
 
@@ -174,8 +178,8 @@ function body(lang,page,e,t,r,recipient) {
   const index = sections.indexOf(page);
   if (page === 'contact') return contact(lang,e,t,r,recipient);
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
-  if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e);
-  if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e);
+  if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e,page);
+  if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e,page);
   const grid = page === 'services' ? solutionGrid(lang,e,r) : '';
   const additions = {
     engineering: () => rfDetails(r,polish[lang],lang),
@@ -185,7 +189,7 @@ function body(lang,page,e,t,r,recipient) {
   };
   const next = page === 'care' ? 'senior' : sections[index+1];
   return `${hero}<section class="wrap section page-content"${page === 'services' ? ' id="infraestructura"' : ''}>${detailGrid(e,index)}${grid}</section>${additions[page]?.() ?? ''}
-    <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,titleFor(lang,next),true)}</div>${contactStrip(lang,e)}`;
+    <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,titleFor(lang,next),true)}</div>${contactStrip(lang,e,page)}`;
 }
 
 export function render(lang, origin, recipient, page = 'home') {

@@ -25,6 +25,16 @@ export const polish = {
   }
 };
 
+export const serviceCta = {
+  services: { topic: 7, es: 'Hablemos de tu proyecto', en: 'Let’s talk about your project', de: 'Sprechen wir über Ihr Projekt', ru: 'Обсудим ваш проект' },
+  engineering: { topic: 1, es: 'Solicitar diagnóstico de red', en: 'Request a network assessment', de: 'Netzwerkdiagnose anfragen', ru: 'Запросить диагностику сети' },
+  automation: { topic: 2, es: 'Diseñemos tu espacio inteligente', en: 'Let’s design your smart space', de: 'Gestalten wir Ihr vernetztes Zuhause', ru: 'Спроектируем ваш умный дом' },
+  care: { topic: 4, es: 'Solicitar una consulta', en: 'Request a consultation', de: 'Beratung anfragen', ru: 'Запросить консультацию' },
+  senior: { topic: 5, es: 'Conoce las opciones de asistencia', en: 'Explore assistance options', de: 'Unterstützungsmöglichkeiten kennenlernen', ru: 'Узнать о вариантах поддержки' },
+  business: { topic: 3, es: 'Evaluemos tu infraestructura', en: 'Let’s assess your infrastructure', de: 'Prüfen wir Ihre Infrastruktur', ru: 'Оценим вашу инфраструктуру' },
+  ecosystem: { topic: 7, es: 'Conoce nuestras soluciones', en: 'Explore our solutions', de: 'Unsere Lösungen kennenlernen', ru: 'Познакомиться с нашими решениями' }
+};
+
 export function opening() {
   return `<div class="curtain" aria-hidden="true">
     <i class="intro-panel"></i><i class="intro-panel"></i>
