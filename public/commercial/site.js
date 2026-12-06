@@ -1,7 +1,9 @@
+import { mountCardBelt } from './card-belt.js';
 import { bindSound } from './sound.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-bindSound(reducedMotion);
+const sound = bindSound(reducedMotion);
+for (const belt of document.querySelectorAll('[data-card-belt]')) mountCardBelt(belt,reducedMotion,sound);
 
 const controls = [...document.querySelectorAll('[data-view],[data-scenario]')];
 const notes = document.querySelectorAll('[data-note]');

@@ -1,23 +1,27 @@
 export const polish = {
   es: {
+    carousel: ['Fichas informativas','Ficha anterior','Ficha siguiente'],
     replay: 'Repetir apertura', more: 'Conocer más', illustrative: 'Ejemplos ilustrativos',
     infrastructure: 'Cableado, topología y segmentación según el sitio.',
     rf: ['Muros y metales reducen la señal.', 'Potencia recibida en el dispositivo.', 'Diferencia entre señal y ruido.', 'Tres bandas con distintos alcances y capacidades.', 'El ancho influye en la ocupación del espectro.', 'Los equipos compiten por tiempo de transmisión.', 'El dispositivo cambia de punto de acceso.'],
     signal: ['Señal','Ruido','Material','AP 1','AP 2']
   },
   en: {
+    carousel: ['Information cards','Previous card','Next card'],
     replay: 'Replay opening', more: 'Learn more', illustrative: 'Illustrative examples',
     infrastructure: 'Cabling, topology and segmentation designed for the site.',
     rf: ['Walls and metal weaken the signal.', 'Power received at the device.', 'The difference between signal and noise.', 'Three bands with different range and capacity.', 'Channel width affects spectrum occupancy.', 'Devices compete for airtime.', 'The device switches access points.'],
     signal: ['Signal','Noise','Material','AP 1','AP 2']
   },
   de: {
+    carousel: ['Informationskarten','Vorherige Karte','Nächste Karte'],
     replay: 'Intro wiederholen', more: 'Mehr erfahren', illustrative: 'Anschauliche Beispiele',
     infrastructure: 'Verkabelung, Topologie und Segmentierung passend zum Standort.',
     rf: ['Wände und Metall schwächen das Signal.', 'Empfangsleistung am Endgerät.', 'Abstand zwischen Signal und Rauschen.', 'Drei Bänder mit unterschiedlicher Reichweite und Kapazität.', 'Die Kanalbreite beeinflusst die Frequenzbelegung.', 'Geräte teilen sich die verfügbare Sendezeit.', 'Das Endgerät wechselt den Zugangspunkt.'],
     signal: ['Signal','Rauschen','Material','AP 1','AP 2']
   },
   ru: {
+    carousel: ['Информационные карточки','Предыдущая карточка','Следующая карточка'],
     replay: 'Повторить заставку', more: 'Подробнее', illustrative: 'Иллюстративные примеры',
     infrastructure: 'Кабельная сеть, топология и сегментация с учётом объекта.',
     rf: ['Стены и металл ослабляют сигнал.', 'Мощность сигнала на устройстве.', 'Разница между сигналом и шумом.', 'Три диапазона с разным охватом и ёмкостью.', 'Ширина канала влияет на использование спектра.', 'Устройства делят эфирное время.', 'Устройство переключается между точками доступа.'],

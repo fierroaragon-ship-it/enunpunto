@@ -399,3 +399,63 @@ html[data-page=home] :is(.editorial-pair,.process-band .section){padding-block:c
 .hero .glint{animation-delay:calc(var(--eye-start) + 1.03s)}
 .contact-strip-service .wrap{justify-content:center}
 .contact-strip-service .button{max-width:100%;overflow-wrap:break-word}
+
+/* Shared depth for commercial cards and localized information belts. */
+:is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article){
+  border-radius:12px;
+  box-shadow:0 5px 12px #216ca733,0 12px 28px #124e8326;
+  transition:border-color .25s,box-shadow .27s,transform .27s;
+}
+:is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):is(:active,:focus-within,.is-current){
+  border-color:#72b9e6;
+  box-shadow:0 0 0 1px #78c3ee77,0 10px 24px #12599042;
+}
+@media(hover:hover){
+  :is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):hover{
+    border-color:#74b9e3;
+    box-shadow:0 0 0 1px #78c3ee69,0 13px 27px #12599044;
+    transform:translateY(-4px);
+  }
+}
+.card-belt{min-width:0;container-type:inline-size}
+.card-belt[data-belt-ready] [data-belt-track]{
+  --belt-width:min(84cqw,40rem);
+  --belt-inset:max(0px,calc((100cqw - var(--belt-width))/2));
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:clamp(10px,2cqw,22px);
+  max-width:100%;
+  padding:12px var(--belt-inset) 32px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  cursor:grab;
+}
+.card-belt[data-belt-ready] [data-belt-track]::-webkit-scrollbar{display:none}
+.card-belt[data-belt-ready] [data-belt-track].is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.card-belt[data-belt-ready] [data-belt-track]>article{
+  flex:0 0 var(--belt-width);
+  align-self:stretch;
+  scroll-snap-align:center;
+  opacity:.77;
+  transform:scale(.965);
+  transition:transform .28s,opacity .28s,border-color .25s,box-shadow .27s;
+}
+.card-belt[data-belt-ready] [data-belt-track]>article:is(.is-current,:focus-within){opacity:1;transform:none}
+.card-belt[data-belt-ready] .technical-art{max-height:11rem}
+.belt-controls{display:flex;align-items:center;justify-content:center;gap:.85rem}
+.belt-controls button{
+  display:grid;place-items:center;width:44px;height:44px;
+  border:1px solid #87b6d6;border-radius:50%;background:#e9f5ff;color:#123d63;
+  font-size:1.5rem;line-height:1;transition:background .2s,border-color .2s;
+}
+.belt-controls button:is(:hover,:active){background:#ccecff;border-color:#639fc6}
+.belt-controls output{min-width:4em;text-align:center;color:#365976;font-weight:720;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){
+  :is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):hover,
+  .card-belt[data-belt-ready] [data-belt-track]>article{transform:none}
+}

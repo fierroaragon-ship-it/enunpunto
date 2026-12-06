@@ -183,7 +183,7 @@ function body(lang,page,e,t,r,recipient) {
   const grid = page === 'services' ? solutionGrid(lang,e,r) : '';
   const additions = {
     engineering: () => rfDetails(r,polish[lang],lang),
-    automation: () => automationExperience(r,sceneCopy[lang]),
+    automation: () => automationExperience(r,sceneCopy[lang],polish[lang]),
     care: () => careExperience(lang,r),
     business: () => businessExperience(r)
   };

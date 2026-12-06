@@ -1,8 +1,20 @@
 import { rfArt } from './polish.mjs';
 import { pathForPage } from './navigation.mjs';
 
-function cards(items) {
-  return `<div class="experience-cards reveal">${items.map(([title, description]) => `<article><h3>${title}</h3><p>${description}</p></article>`).join('')}</div>`;
+function cards(items, labels) {
+  const articles = items.map(([title, description]) => `<article><h3>${title}</h3><p>${description}</p></article>`).join('');
+  return labels ? carousel(articles, labels) : `<div class="experience-cards reveal">${articles}</div>`;
+}
+
+function carousel(articles, [label,previous,next], className = '') {
+  return `<div class="card-belt" data-card-belt role="region" aria-label="${label}">
+    <div class="experience-cards ${className}" data-belt-track>${articles}</div>
+    <div class="belt-controls" hidden>
+      <button type="button" data-belt-step="-1" aria-label="${previous}">‹</button>
+      <output aria-live="polite" data-belt-progress></output>
+      <button type="button" data-belt-step="1" aria-label="${next}">›</button>
+    </div>
+    </div>`;
 }
 
 const routineStates = [
@@ -53,7 +65,7 @@ function roomOverlay() {
   </svg>`;
 }
 
-export function automationExperience(r, copy) {
+export function automationExperience(r, copy, polish) {
   return `<section class="wrap section experience">
     <h2>${r.sceneTitle}</h2><p>${r.simulation}</p>
     <div class="scene-console" data-scenes>
@@ -76,7 +88,7 @@ export function automationExperience(r, copy) {
         ).join('')}</div>
       </div>
     </div>
-    ${cards(r.automation)}
+    ${cards(r.automation,polish.carousel)}
     <div class="editorial-photos reveal" aria-hidden="true"><img src="/images/editorial-home.jpg" loading="lazy" alt=""><img src="/images/modern-home.jpg" loading="lazy" alt=""><img src="/images/discreet-technology.jpg" loading="lazy" alt=""></div>
   </section>`;
 }
@@ -159,12 +171,12 @@ export function rfDetails(r, polish, lang) {
   const [title,network,materials,materialsText,...metrics] = r.rf;
   return `<section class="wrap section experience"><h2>${title}</h2><p>${network}</p>
   <p class="rf-illustration-note">${polish.illustrative}</p>
-  <div class="experience-cards rf-concept-cards reveal">${[[materials,materialsText],...metrics].map(([concept,explanation],index) =>
+  ${carousel([[materials,materialsText],...metrics].map(([concept,explanation],index) =>
     `<article>
       ${rfArt(index,polish.signal,lang)}
       <h3>${concept}</h3>
       <p>${polish.rf[index]}</p>
       <details><summary>${polish.more}</summary><p>${explanation}</p></details>
     </article>`
-  ).join('')}</div></section>`;
+  ).join(''),polish.carousel,'rf-concept-cards')}</section>`;
 }
