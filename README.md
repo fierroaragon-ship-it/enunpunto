@@ -81,3 +81,10 @@ redirige a `/`. Para ejecutar la aplicación completa, usa `npm ci` y
 En Vercel se puede reutilizar `NEXT_PUBLIC_SITE_URL` para el dominio principal
 y `CONTACT_EMAIL` para el destinatario comercial. Si no hay dominio
 configurado, el sitio de producción en Vercel toma su dominio de producción.
+
+La portada comercial está disponible en cuatro idiomas y cada idioma tiene
+siete páginas de soluciones. Por ejemplo, `/soluciones/ingenieria-wifi`,
+`/en/wifi-engineering`, `/de/wlan-planung` y `/ru/proektirovanie-wifi`.
+El selector de idiomas abre la página equivalente. Las capturas de Home,
+Residence y Central muestran los demos locales con datos simulados. El mapa
+del globo usa datos de costas de Natural Earth.
