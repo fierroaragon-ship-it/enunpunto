@@ -1,121 +1,7 @@
-const sound = document.querySelector('.sound');
+import { bindSound } from './sound.js';
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const preferenceKey = 'enunpunto-commercial-sound';
-let enabled = false;
-let audio;
-try {
-  enabled = localStorage.getItem(preferenceKey) === 'on';
-} catch {
-  // The control remains available in memory.
-}
-sound.setAttribute('aria-pressed', String(enabled));
-
-function soundAvailable() {
-  return enabled && !reducedMotion.matches && Boolean(window.AudioContext);
-}
-
-let output;
-let introScheduled = false;
-
-async function unlockAudio() {
-  if (!soundAvailable() || navigator.userActivation?.hasBeenActive === false) return false;
-  try {
-    if (!audio) {
-      audio = new AudioContext();
-      output = audio.createGain();
-      output.connect(audio.destination);
-    }
-    if (audio.state !== 'running') await audio.resume();
-    output.gain.value = soundAvailable() ? 1 : 0;
-    return soundAvailable() && audio.state === 'running';
-  } catch {
-    return false;
-  }
-}
-
-function tone(at, from, to, volume, length, type = 'sine') {
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(from,at);
-  oscillator.frequency.exponentialRampToValueAtTime(to,at+length);
-  gain.gain.setValueAtTime(.0001,at);
-  gain.gain.exponentialRampToValueAtTime(volume,at+length*.22);
-  gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-  oscillator.connect(gain).connect(output);
-  oscillator.start(at);
-  oscillator.stop(at+length+.02);
-}
-
-async function chime() {
-  if (!await unlockAudio()) return;
-  const at = audio.currentTime;
-  tone(at,261.63,261.63,.012,.16);
-  tone(at+.025,392,392,.008,.18);
-}
-
-async function playRemainingIntro() {
-  if (introScheduled || !soundAvailable()) return false;
-  const intro = document.querySelector('.symbol .glint')?.getAnimations()[0];
-  if (!intro || intro.currentTime === null || intro.currentTime > 2050) return false;
-  if (!await unlockAudio() || introScheduled) return false;
-  const elapsed = intro.currentTime / 1000;
-  const origin = audio.currentTime - elapsed;
-  const cues = [
-    [.20,145,75,.016,.27,'triangle'],
-    [.55,220,196,.025,.22],
-    [.78,293.66,329.63,.014,.34],
-    [.86,392,440,.011,.34],
-    [1.03,493.88,523.25,.008,.40],
-    [2.04,261.63,261.63,.020,.39],
-    [2.075,392,392,.013,.43],
-    [2.10,523.25,523.25,.009,.36]
-  ];
-  const remaining = cues.filter(([at]) => at >= elapsed + .012);
-  if (!remaining.length) return false;
-  introScheduled = true;
-  for (const [at,...params] of remaining) tone(origin+at,...params);
-  return true;
-}
-
-if (document.documentElement.dataset.page === 'home') {
-  for (const type of ['click','keydown']) {
-    document.addEventListener(type,event => {
-      if (event.isTrusted && !event.target.closest('.sound')) void playRemainingIntro();
-    },true);
-  }
-}
-
-reducedMotion.addEventListener('change',() => {
-  if (output) output.gain.value = soundAvailable() ? 1 : 0;
-});
-
-sound.addEventListener('click', async () => {
-  enabled = !enabled;
-  sound.setAttribute('aria-pressed', String(enabled));
-  try {
-    localStorage.setItem(preferenceKey, enabled ? 'on' : 'off');
-  } catch {
-    // Session-only preference.
-  }
-  if (output) output.gain.value = soundAvailable() ? 1 : 0;
-  if (enabled && !await playRemainingIntro()) void chime();
-});
-
-let navigating = false;
-document.addEventListener('click', (event) => {
-  if (!soundAvailable() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  const link = event.target.closest('a[href]');
-  if (!link || link.target || link.hasAttribute('download')) return;
-  const url = new URL(link.href);
-  if (url.origin !== location.origin || url.pathname === location.pathname) return;
-  event.preventDefault();
-  if (navigating) return;
-  navigating = true;
-  void chime();
-  setTimeout(() => location.assign(url.href), 135);
-});
-addEventListener('pageshow', () => { navigating = false; });
+bindSound(reducedMotion);
 
 const controls = [...document.querySelectorAll('[data-view],[data-scenario]')];
 const notes = document.querySelectorAll('[data-note]');
@@ -136,7 +22,6 @@ for (const button of controls) {
     for (const note of notes) note.hidden = note.dataset.note !== selection.view;
     for (const map of maps) map.hidden = map.dataset.map !== `${selection.view}-${selection.scenario}`;
     for (const caption of captions) caption.hidden = caption.dataset.rfCaption !== selection.scenario;
-    void chime();
   });
 }
 
@@ -190,7 +75,6 @@ if (form) {
       form.elements.project.selectedIndex = Number(choice.value);
       clearDraft();
       form.elements.name.focus();
-      void chime();
     });
   }
 
@@ -211,7 +95,6 @@ if (form) {
       email.hidden = false;
     }
     status.textContent = recipient ? form.dataset.mailReady : form.dataset.ready;
-    void chime();
   });
   form.querySelector('button[type=submit]').disabled = false;
 }
@@ -242,7 +125,6 @@ function bindExperience(wrapper, buttonAttribute, stateAttribute, stageClass) {
       const active = button.getAttribute(`data-${buttonAttribute}`);
       if (active === stage.dataset.active) return;
       show(active);
-      void chime();
       if (buttonAttribute === 'night-step' && active === '1' && !reducedMotion.matches) {
         timers = [setTimeout(() => show('2'),720),setTimeout(() => show('3'),1720)];
       }
@@ -269,10 +151,6 @@ if (steps.length) {
       queueUntil += 170;
       setTimeout(() => {
         target.dataset.stepActive = '';
-        if (soundAvailable() && audio?.state === 'running' && document.visibilityState === 'visible') {
-          const frequency = [220,246.94,261.63,293.66,329.63][steps.indexOf(target)];
-          tone(audio.currentTime,frequency,frequency,.007,.15);
-        }
       },wait);
     }
     if (!pending.size) {

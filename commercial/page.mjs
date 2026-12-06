@@ -1,6 +1,7 @@
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, pageKeys } from './navigation.mjs';
+import { opening, polish, infrastructureArt, rfArt } from './polish.mjs';
 import { sceneCopy } from './scene-copy.mjs';
 import { refinement } from './refinement-copy.mjs';
 import { automationExperience, seniorExperience, careExperience, businessExperience, rfDetails } from './experiences.mjs';
@@ -48,7 +49,7 @@ function footer(lang, page, e) {
     <div>${brand(lang)}<p>${e.intro}</p></div>
     <nav aria-label="${e.labels.nav}">${pageKeys.slice(1).map(key => `<a href="${pathForPage(lang,key)}">${titleFor(lang,key)}</a>`).join('')}</nav>
     <nav class="footer-languages" aria-label="${e.labels.languages}">${languageLinks(lang,page)}</nav>
-    </div><div class="wrap footer-bottom"><span>© ENUNPUNTO</span><a href="${pathForPage(lang,'contact')}#inquiry-privacy">${e.labels.privacy}</a></div></footer>`;
+    </div><div class="wrap footer-bottom"><span>© ENUNPUNTO</span><button type="button" class="intro-replay" data-intro-replay hidden>${polish[lang].replay}</button><a href="${pathForPage(lang,'contact')}#inquiry-privacy">${e.labels.privacy}</a></div></footer>`;
 }
 
 function action(lang, page, text, secondary = false) {
@@ -84,10 +85,24 @@ const processIcons = [
   '<path d="M4 13h4l3-7 3 12 2-5h4"/>'
 ].map(path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${path}</svg>`);
 
-function solutionGrid(lang,e) {
-  return `<div class="solution-grid reveal">${sections.slice(1,6).map((section,index) => `<a class="solution-card" href="${pathForPage(lang,section)}">
-  <span class="signal-icon signal-${index}" aria-hidden="true"><i></i><i></i><i></i></span><h3>${e.titles[index+1]}</h3><p>${e.summaries[index+1]}</p>
-  <span class="card-link">${e.labels.explore}</span></a>`).join('')}</div>`;
+function solutionGrid(lang,e,r) {
+  const local = polish[lang];
+  const photo = path => `<img src="${path}" alt="" fetchpriority="low" decoding="async">`;
+  const cards = [
+    ['services', r.inquiry[0], local.infrastructure, infrastructureArt()],
+    ['engineering', e.titles[1], e.summaries[1], rfArt(6,local.signal,lang)],
+    ['automation', e.titles[2], e.summaries[2], photo('/images/discreet-technology.jpg')],
+    ['care', e.titles[3], e.summaries[3], photo('/images/maintenance-detail.jpg')],
+    ['senior', r.senior[1], r.senior[2], photo('/commercial/older-adults.webp')],
+    ['business', e.titles[4], e.summaries[4], photo('/commercial/enterprise-rack.webp')],
+    ['ecosystem', e.titles[5], e.summaries[5], photo('/commercial/enunpunto-demo-central.webp')]
+  ];
+  return `<div class="solution-grid reveal">${cards.map(([section,title,description,visual]) =>
+    `<a class="solution-card" href="${pathForPage(lang,section)}${section === 'services' ? '#infraestructura' : ''}">
+      <div class="solution-visual">${visual}</div>
+      <div class="solution-copy"><h3>${title}</h3><p>${description}</p><span class="card-link">${e.labels.explore}</span></div>
+    </a>`
+  ).join('')}</div>`;
 }
 
 function breadcrumb(lang,e,index,title = e.titles[index]) {
@@ -161,15 +176,15 @@ function body(lang,page,e,t,r,recipient) {
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
   if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e);
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e);
-  const grid = page === 'services' ? solutionGrid(lang,e) : '';
+  const grid = page === 'services' ? solutionGrid(lang,e,r) : '';
   const additions = {
-    engineering: () => rfDetails(r),
+    engineering: () => rfDetails(r,polish[lang],lang),
     automation: () => automationExperience(r,sceneCopy[lang]),
     care: () => careExperience(lang,r),
     business: () => businessExperience(r)
   };
   const next = page === 'care' ? 'senior' : sections[index+1];
-  return `${hero}<section class="wrap section page-content">${detailGrid(e,index)}${grid}</section>${additions[page]?.() ?? ''}
+  return `${hero}<section class="wrap section page-content"${page === 'services' ? ' id="infraestructura"' : ''}>${detailGrid(e,index)}${grid}</section>${additions[page]?.() ?? ''}
     <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,titleFor(lang,next),true)}</div>${contactStrip(lang,e)}`;
 }
 
@@ -198,6 +213,6 @@ export function render(lang, origin, recipient, page = 'home') {
       publisher: { '@type':'Organization', name:'ENUNPUNTO', url: origin, logo: origin + '/brand/enunpunto-symbol-clean.png' }
     })}</script>` : ''}<link rel="icon" href="/icons/favicon.svg"><link rel="stylesheet" href="/commercial/site.css">
     <script type="module" src="/commercial/site.js"></script></head><body>
-    <a class="skip" href="#main">${t.skip}</a><div class="curtain" aria-hidden="true"><i></i><i></i></div>
+    <a class="skip" href="#main">${t.skip}</a>${opening()}
     ${header(lang,page,e)}<main id="main">${body(lang,page,e,t,r,recipient)}</main>${footer(lang,page,e)}</body></html>`;
 }

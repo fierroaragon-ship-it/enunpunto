@@ -1,3 +1,4 @@
+import { rfArt } from './polish.mjs';
 import { pathForPage } from './navigation.mjs';
 
 function cards(items) {
@@ -154,8 +155,16 @@ function technologies(r) {
   return `<div class="technology-block"><h2>${title}</h2><div class="experience-cards reveal">${names.map((name,i)=>`<article><h3>${labels[i]}</h3><strong>${name}</strong><p>${labels[i+3]}</p></article>`).join('')}</div></div>`;
 }
 
-export function rfDetails(r) {
+export function rfDetails(r, polish, lang) {
   const [title,network,materials,materialsText,...metrics] = r.rf;
   return `<section class="wrap section experience"><h2>${title}</h2><p>${network}</p>
-  ${cards([[materials,materialsText],...metrics])}</section>`;
+  <p class="rf-illustration-note">${polish.illustrative}</p>
+  <div class="experience-cards rf-concept-cards reveal">${[[materials,materialsText],...metrics].map(([concept,explanation],index) =>
+    `<article>
+      ${rfArt(index,polish.signal,lang)}
+      <h3>${concept}</h3>
+      <p>${polish.rf[index]}</p>
+      <details><summary>${polish.more}</summary><p>${explanation}</p></details>
+    </article>`
+  ).join('')}</div></section>`;
 }

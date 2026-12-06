@@ -14,6 +14,7 @@ const assets = new Map();
 const files = {
   '/commercial/site.css': 'text/css; charset=utf-8',
   '/commercial/site.js': 'text/javascript; charset=utf-8',
+  '/commercial/sound.js': 'text/javascript; charset=utf-8',
   '/commercial/globe.js': 'text/javascript; charset=utf-8',
   '/commercial/globe-land.png': 'image/png',
   '/commercial/enterprise-rack.webp': 'image/webp',
