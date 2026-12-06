@@ -27,7 +27,7 @@ export const editorial = {
       [['Home','Control por habitación, escenas y estado de dispositivos en un panel residencial.'],['Residence','Inventario por piso o zona, filtros y fichas de equipos para entender qué hay instalado.'],['Central','Vista de administración con inmuebles, garantías y seguimiento de incidencias.']],
       []
     ],
-    rf: ['Plano ilustrativo. Los valores muestran un ejemplo, no una medición real.','Sin estudio: un AP y zonas de señal débil tras los muros.','Con estudio: distribución de AP y recorrido de roaming verificado en un levantamiento real.']
+    rf: ['Plano ilustrativo. Los valores muestran un ejemplo, no una medición real.','Sin estudio: un AP mal ubicado deja zonas débiles. Las ondas ámbar ilustran interferencia.','Con estudio: tres AP reparten la cobertura y usan canales separados. El punto móvil ilustra un recorrido de roaming.']
   },
   en: {
     privacy: 'Your inquiry is prepared in your browser. It is shared only if you send it from your email app.',
@@ -47,7 +47,7 @@ export const editorial = {
       [['Home','Room controls, scenes and device status in a residential dashboard.'],['Residence','Inventory by floor and zone, filters and equipment records for understanding what is installed.'],['Central','Property administration with warranties and incident tracking.']],
       []
     ],
-    rf: ['Illustrative floor plan. Values show an example, not field measurements.','Without a survey: one AP and weak-signal zones behind walls.','With a survey: planned AP placement and a roaming path to verify on site.']
+    rf: ['Illustrative floor plan. Values show an example, not field measurements.','Without a survey: one poorly placed AP leaves weak-signal zones. Amber waves illustrate interference.','With a survey: three APs spread coverage on separate channels. The moving point illustrates a roaming path.']
   },
   de: {
     privacy: 'Die Anfrage wird im Browser vorbereitet. Sie wird erst weitergegeben, wenn Sie sie in Ihrem E-Mail-Programm versenden.',
@@ -67,7 +67,7 @@ export const editorial = {
       [['Home','Raumsteuerung, Szenen und Gerätestatus in einer Wohnungsübersicht.'],['Residence','Inventar nach Etage und Zone mit Filtern und Gerätedaten.'],['Central','Gebäudeverwaltung mit Garantien und Störungsverfolgung.']],
       []
     ],
-    rf: ['Beispielgrundriss. Die dargestellten Werte sind keine Vor-Ort-Messung.','Ohne Messung: ein Zugangspunkt und schwaches Signal hinter mehreren Wänden.','Mit Messung: geplante Zugangspunkte und ein vor Ort zu prüfender Roaming-Pfad.']
+    rf: ['Beispielgrundriss. Die dargestellten Werte sind keine Vor-Ort-Messung.','Ohne Messung: Ein ungünstig platzierter AP lässt Funklöcher. Bernsteinfarbene Wellen zeigen Störungen.','Mit Messung: Drei APs verteilen die Abdeckung auf getrennten Kanälen. Der bewegte Punkt zeigt den Roaming-Pfad.']
   },
   ru: {
     privacy: 'Запрос готовится в браузере и передаётся только тогда, когда вы отправляете его из почтового приложения.',
@@ -87,6 +87,6 @@ export const editorial = {
       [['Home','Управление по комнатам, сценарии и состояние устройств на панели дома.'],['Residence','Инвентарь по этажам и зонам, фильтры и карточки оборудования.'],['Central','Управление объектами, гарантии и отслеживание инцидентов.']],
       []
     ],
-    rf: ['Иллюстративный план. Значения приведены для примера и не получены при обследовании.','Без обследования: одна точка доступа и слабый сигнал за стенами.','После обследования: запланированные точки доступа и маршрут для проверки роуминга на объекте.']
+    rf: ['Иллюстративный план. Значения приведены для примера и не получены при обследовании.','Без обследования: неудачное размещение оставляет зоны слабого сигнала. Янтарные волны показывают помехи.','После обследования: три точки распределяют покрытие по отдельным каналам. Движущаяся точка показывает маршрут роуминга.']
   }
 };

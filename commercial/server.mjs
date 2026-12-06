@@ -14,6 +14,12 @@ const assets = new Map();
 const files = {
   '/commercial/site.css': 'text/css; charset=utf-8',
   '/commercial/site.js': 'text/javascript; charset=utf-8',
+  '/commercial/globe.js': 'text/javascript; charset=utf-8',
+  '/commercial/globe-land.png': 'image/png',
+  '/commercial/enterprise-rack.webp': 'image/webp',
+  '/commercial/older-adults.webp': 'image/webp',
+  '/images/lived-home.jpg': 'image/jpeg',
+  '/images/maintenance-detail.jpg': 'image/jpeg',
   '/commercial/globe.svg': 'image/svg+xml',
   '/commercial/enunpunto-demo-home.webp': 'image/webp',
   '/commercial/enunpunto-demo-residence.webp': 'image/webp',

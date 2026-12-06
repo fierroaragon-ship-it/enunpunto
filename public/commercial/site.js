@@ -14,31 +14,83 @@ function soundAvailable() {
   return enabled && !reducedMotion.matches && Boolean(window.AudioContext);
 }
 
-async function chime() {
-  if (!soundAvailable()) return;
+let output;
+let introScheduled = false;
+
+async function unlockAudio() {
+  if (!soundAvailable() || navigator.userActivation?.hasBeenActive === false) return false;
   try {
-    audio ??= new AudioContext();
-    await audio.resume();
-    if (!soundAvailable() || audio.state !== 'running') return;
-    const start = audio.currentTime;
-    for (const [index, frequency] of [261.63,392].entries()) {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      const at = start + index * .025;
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(.0001, at);
-      gain.gain.exponentialRampToValueAtTime(index ? .010 : .017, at + .03);
-      gain.gain.exponentialRampToValueAtTime(.0001, at + .18);
-      oscillator.connect(gain).connect(audio.destination);
-      oscillator.start(at);
-      oscillator.stop(at + .19);
+    if (!audio) {
+      audio = new AudioContext();
+      output = audio.createGain();
+      output.connect(audio.destination);
     }
+    if (audio.state !== 'running') await audio.resume();
+    output.gain.value = soundAvailable() ? 1 : 0;
+    return soundAvailable() && audio.state === 'running';
   } catch {
-    // Some browsers only allow playback from a direct activation gesture.
+    return false;
   }
 }
 
-sound.addEventListener('click', () => {
+function tone(at, from, to, volume, length, type = 'sine') {
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(from,at);
+  oscillator.frequency.exponentialRampToValueAtTime(to,at+length);
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.exponentialRampToValueAtTime(volume,at+length*.22);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+length);
+  oscillator.connect(gain).connect(output);
+  oscillator.start(at);
+  oscillator.stop(at+length+.02);
+}
+
+async function chime() {
+  if (!await unlockAudio()) return;
+  const at = audio.currentTime;
+  tone(at,261.63,261.63,.012,.16);
+  tone(at+.025,392,392,.008,.18);
+}
+
+async function playRemainingIntro() {
+  if (introScheduled || !soundAvailable()) return false;
+  const intro = document.querySelector('.symbol .glint')?.getAnimations()[0];
+  if (!intro || intro.currentTime === null || intro.currentTime > 2050) return false;
+  if (!await unlockAudio() || introScheduled) return false;
+  const elapsed = intro.currentTime / 1000;
+  const origin = audio.currentTime - elapsed;
+  const cues = [
+    [.20,145,75,.016,.27,'triangle'],
+    [.55,220,196,.025,.22],
+    [.78,293.66,329.63,.014,.34],
+    [.86,392,440,.011,.34],
+    [1.03,493.88,523.25,.008,.40],
+    [2.04,261.63,261.63,.020,.39],
+    [2.075,392,392,.013,.43],
+    [2.10,523.25,523.25,.009,.36]
+  ];
+  const remaining = cues.filter(([at]) => at >= elapsed + .012);
+  if (!remaining.length) return false;
+  introScheduled = true;
+  for (const [at,...params] of remaining) tone(origin+at,...params);
+  return true;
+}
+
+if (document.documentElement.dataset.page === 'home') {
+  for (const type of ['click','keydown']) {
+    document.addEventListener(type,event => {
+      if (event.isTrusted && !event.target.closest('.sound')) void playRemainingIntro();
+    },true);
+  }
+}
+
+reducedMotion.addEventListener('change',() => {
+  if (output) output.gain.value = soundAvailable() ? 1 : 0;
+});
+
+sound.addEventListener('click', async () => {
   enabled = !enabled;
   sound.setAttribute('aria-pressed', String(enabled));
   try {
@@ -46,7 +98,8 @@ sound.addEventListener('click', () => {
   } catch {
     // Session-only preference.
   }
-  void chime();
+  if (output) output.gain.value = soundAvailable() ? 1 : 0;
+  if (enabled && !await playRemainingIntro()) void chime();
 });
 
 let navigating = false;
@@ -162,3 +215,69 @@ if (form) {
   });
   form.querySelector('button[type=submit]').disabled = false;
 }
+
+function bindExperience(wrapper, buttonAttribute, stateAttribute, stageClass) {
+  if (!wrapper) return;
+  const buttons = wrapper.querySelectorAll(`[data-${buttonAttribute}]`);
+  const states = wrapper.querySelectorAll(`[data-${stateAttribute}]`);
+  const stage = wrapper.querySelector(stageClass);
+  let timers = [];
+  function show(active) {
+    stage.dataset.active = active;
+    for (const button of buttons) button.setAttribute('aria-pressed',String(button.getAttribute(`data-${buttonAttribute}`) === active));
+    for (const state of states) state.hidden = state.getAttribute(`data-${stateAttribute}`) !== active;
+  }
+  for (const button of buttons) {
+    button.addEventListener('click',() => {
+      for (const timer of timers) clearTimeout(timer);
+      timers = [];
+      const active = button.getAttribute(`data-${buttonAttribute}`);
+      if (active === stage.dataset.active) return;
+      show(active);
+      void chime();
+      if (buttonAttribute === 'night-step' && active === '1' && !reducedMotion.matches) {
+        timers = [setTimeout(() => show('2'),720),setTimeout(() => show('3'),1720)];
+      }
+    });
+  }
+}
+
+bindExperience(document.querySelector('[data-scenes]'),'routine','routine-state','.scene-stage');
+bindExperience(document.querySelector('[data-night]'),'night-step','night-state','.night-stage');
+
+const steps = [...document.querySelectorAll('[data-process] li')];
+if (steps.length) {
+  const pending = new Set(steps);
+  let queueUntil = 0;
+  function activateVisibleSteps() {
+    for (const target of pending) {
+      const {top,bottom,height} = target.getBoundingClientRect();
+      const visibleHeight = Math.min(innerHeight,bottom) - Math.max(0,top);
+      if (!height || visibleHeight < height * .32) continue;
+      pending.delete(target);
+      const now = performance.now();
+      queueUntil = Math.max(queueUntil,now);
+      const wait = reducedMotion.matches ? 0 : queueUntil-now;
+      queueUntil += 170;
+      setTimeout(() => {
+        target.dataset.stepActive = '';
+        if (soundAvailable() && audio?.state === 'running' && document.visibilityState === 'visible') {
+          const frequency = [220,246.94,261.63,293.66,329.63][steps.indexOf(target)];
+          tone(audio.currentTime,frequency,frequency,.007,.15);
+        }
+      },wait);
+    }
+    if (!pending.size) {
+      removeEventListener('scroll',activateVisibleSteps);
+      removeEventListener('resize',activateVisibleSteps);
+    }
+  }
+  addEventListener('scroll',activateVisibleSteps,{passive:true});
+  addEventListener('resize',activateVisibleSteps,{passive:true});
+  activateVisibleSteps();
+}
+
+const globe = document.querySelector('[data-globe]');
+if (globe) import('./globe.js').then(({ mountGlobe }) => mountGlobe(globe,reducedMotion)).catch(() => {
+  // The static globe remains available if the interactive module cannot load.
+});

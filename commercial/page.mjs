@@ -1,6 +1,8 @@
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, pageKeys } from './navigation.mjs';
+import { refinement } from './refinement-copy.mjs';
+import { automationExperience, seniorExperience, careExperience, businessExperience, rfDetails } from './experiences.mjs';
 import { map, symbol } from './visuals.mjs';
 
 const photos = {
@@ -9,6 +11,9 @@ const photos = {
   automation: 'discreet-technology',
   care: 'senior-safe-home'
 };
+const featurePhotos = { senior: '/commercial/older-adults.webp', business: '/commercial/enterprise-rack.webp' };
+const photoPath = page => featurePhotos[page] ?? (photos[page] ? `/images/${photos[page]}.jpg` : undefined);
+const titleFor = (lang, page) => page === 'home' ? editorial[lang].labels.home : page === 'senior' ? refinement[lang].senior[1] : editorial[lang].titles[sections.indexOf(page)];
 const demoNames = ['home','residence','central'];
 const localeTags = { es: 'es_MX', en: 'en_US', de: 'de_DE', ru: 'ru_RU' };
 
@@ -17,8 +22,8 @@ function brand(lang) {
 }
 
 function header(lang, page, e) {
-  const nav = pageKeys.slice(0,-1).map((key,index) =>
-    `<a href="${pathForPage(lang,key)}" ${key === page ? 'aria-current="page"' : ''}>${index ? e.titles[index-1] : e.labels.home}</a>`
+  const nav = pageKeys.filter(key => key !== 'contact').map(key =>
+    `<a href="${pathForPage(lang,key)}" ${key === page ? 'aria-current="page"' : ''}>${titleFor(lang,key)}</a>`
   ).join('');
   const links = languageLinks(lang, page);
   return `<header class="masthead"><div class="wrap header-bar">${brand(lang)}
@@ -40,7 +45,7 @@ function languageLinks(lang, page) {
 function footer(lang, page, e) {
   return `<footer class="site-footer"><div class="wrap footer-grid">
     <div>${brand(lang)}<p>${e.intro}</p></div>
-    <nav aria-label="${e.labels.nav}">${sections.map((key,index) => `<a href="${pathForPage(lang,key)}">${e.titles[index]}</a>`).join('')}</nav>
+    <nav aria-label="${e.labels.nav}">${pageKeys.slice(1).map(key => `<a href="${pathForPage(lang,key)}">${titleFor(lang,key)}</a>`).join('')}</nav>
     <nav class="footer-languages" aria-label="${e.labels.languages}">${languageLinks(lang,page)}</nav>
     </div><div class="wrap footer-bottom"><span>© ENUNPUNTO</span><a href="${pathForPage(lang,'contact')}#inquiry-privacy">${e.labels.privacy}</a></div></footer>`;
 }
@@ -53,7 +58,7 @@ function eye() {
   return `<div class="eye-stage" aria-hidden="true"><i></i><i></i><i></i>${symbol}</div>`;
 }
 
-function home(lang, e, t) {
+function home(lang, e, t, r) {
   return `<section class="hero">
     <img class="hero-photo" src="/images/${photos.home}.jpg" alt="" fetchpriority="high" width="1200" height="800">
     <div class="wrap hero-grid"><div class="hero-copy">
@@ -64,12 +69,20 @@ function home(lang, e, t) {
     <section class="feature-band"><div class="wrap feature-grid reveal">
     <div><p class="eyebrow">${e.titles[1]}</p><h2>${e.details[1][0][0]}</h2><p>${t.rf}</p><div class="actions">${action(lang,'engineering',e.labels.explore)}</div></div>
     <figure class="map-frame">${map()}<figcaption>${e.rf[0]}</figcaption></figure></div></section>
-    <section class="wrap section editorial-pair reveal"><img src="/images/senior-safe-home.jpg" alt="" width="1200" height="1600" loading="lazy"><div>
-    <p class="eyebrow">${e.titles[3]}</p><h2>${e.details[3][2][0]}</h2><p>${e.details[3][2][1]}</p><div class="actions">${action(lang,'care',e.labels.explore)}</div></div></section>
-    <section class="process-band"><div class="wrap section"><h2 class="reveal">${e.labels.process}</h2><ol class="process reveal">
-    ${t.process.map(([name,text]) => `<li><h3>${name}</h3><p>${text}</p></li>`).join('')}</ol></div></section>
+    <section class="wrap section editorial-pair reveal"><img src="/commercial/older-adults.webp" alt="" width="1280" height="853" loading="lazy"><div>
+    <p class="eyebrow">${e.titles[3]}</p><h2>${e.details[3][2][0]}</h2><p>${e.details[3][2][1]}</p><div class="actions">${action(lang,'senior',r.senior[1])}</div></div></section>
+    <section class="process-band"><div class="wrap section"><h2 class="reveal">${e.labels.process}</h2><ol class="process reveal" data-process>
+    ${t.process.map(([name,text],index) => `<li><span class="process-icon" aria-hidden="true">${processIcons[index]}</span><h3>${name}</h3><p>${text}</p></li>`).join('')}</ol></div></section>
     ${contactStrip(lang,e)}`;
 }
+
+const processIcons = [
+  '<circle cx="10" cy="10" r="5"/><path d="m14 14 5 5"/>',
+  '<path d="M4 6h16v5H4zM4 14h16v5H4zM7 8.5h2m-2 8h2"/>',
+  '<path d="M5 5h14v14H5zM5 10h14M10 10v9"/>',
+  '<path d="M4 12l5 5L20 6"/>',
+  '<path d="M4 13h4l3-7 3 12 2-5h4"/>'
+].map(path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${path}</svg>`);
 
 function solutionGrid(lang,e) {
   return `<div class="solution-grid reveal">${sections.slice(1,6).map((section,index) => `<a class="solution-card" href="${pathForPage(lang,section)}">
@@ -77,21 +90,18 @@ function solutionGrid(lang,e) {
   <span class="card-link">${e.labels.explore}</span></a>`).join('')}</div>`;
 }
 
-function diagram(e) {
-  const nodes = e.details[4].map(([name]) => name);
-  return `<div class="network-diagram"><div class="diagram-root">${e.titles[1]}</div><i aria-hidden="true"></i><ul>${nodes.map(name=>`<li>${name}</li>`).join('')}</ul></div>`;
-}
-
-function breadcrumb(lang,e,index) {
-  return `<nav class="breadcrumb" aria-label="${e.labels.nav}"><a href="${homes[lang]}">${e.labels.home}</a><span aria-hidden="true">/</span><span>${e.titles[index]}</span></nav>`;
+function breadcrumb(lang,e,index,title = e.titles[index]) {
+  return `<nav class="breadcrumb" aria-label="${e.labels.nav}"><a href="${homes[lang]}">${e.labels.home}</a><span aria-hidden="true">/</span><span>${title}</span></nav>`;
 }
 
 function pageHero(lang, page, e, index) {
-  const photo = photos[page];
+  const photo = photoPath(page);
+  const title = titleFor(lang,page);
+  const summary = page === 'senior' ? refinement[lang].senior[2] : e.summaries[index];
   return `<section class="subhero ${photo ? 'with-photo' : ''}"><div class="wrap subhero-grid">
-    <div class="subhero-copy">${breadcrumb(lang,e,index)}
-    <h1>${e.titles[index]}</h1><p class="lead">${e.summaries[index]}</p><div class="actions">${action(lang,'contact',e.labels.talk)}</div></div>
-    ${photo ? `<img src="/images/${photo}.jpg" class="subhero-photo" alt="" fetchpriority="high">` : page === 'business' ? diagram(e) : ''}
+    <div class="subhero-copy">${breadcrumb(lang,e,index,title)}
+    <h1>${title}</h1><p class="lead">${summary}</p><div class="actions">${action(lang,'contact',e.labels.talk)}</div></div>
+    ${photo ? `<img src="${photo}" class="subhero-photo" alt="" fetchpriority="high">` : ''}
     </div></section>`;
 }
 
@@ -125,18 +135,18 @@ function ecosystem(e) {
     </article>`).join('')}</section>`;
 }
 
-function contact(lang,e,t,recipient) {
+function contact(lang,e,t,r,recipient) {
   return `<section class="contact-panel"><div class="wrap section contact-grid">
     <div class="contact-copy">${breadcrumb(lang,e,6)}<h1>${e.titles[6]}</h1><p class="lead">${t.prompt}</p>
-    <div class="actions"><button class="button secondary" type="button" value="0" data-project>${e.labels.residential}</button><button class="button secondary" type="button" value="1" data-project>${e.labels.business}</button></div>
-    <img class="globe" src="/commercial/globe.svg" alt="" width="540" height="492"></div>
+    <div class="actions"><button class="button secondary" type="button" value="2" data-project>${e.labels.residential}</button><button class="button secondary" type="button" value="3" data-project>${e.labels.business}</button><button class="button secondary" type="button" value="5" data-project>${r.senior[1]}</button></div>
+    <figure class="globe-object" data-globe><img class="globe" src="/commercial/globe.svg" alt="" width="540" height="492"><canvas hidden tabindex="0" aria-label="${r.globe}" width="540" height="540"></canvas><figcaption><span data-globe-active hidden>${r.globe}</span><span data-globe-static>${r.globeStatic}</span></figcaption></figure></div>
     <form id="inquiry" data-recipient="${recipient}" data-ready="${t.ready}" data-mail-ready="${t.mailReady}">
     <label>${t.fields[0]}<input name="name" autocomplete="name" maxlength="100" required></label>
     <label>${t.fields[1]}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label>${t.fields[2]}<select name="project">${t.options.map(option=>`<option>${option}</option>`).join('')}</select></label>
+    <label>${t.fields[2]}<select name="project">${r.inquiry.map(option=>`<option>${option}</option>`).join('')}</select></label>
     <label>${t.fields[3]}<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
     <button class="button primary" type="submit" disabled>${t.prepare}</button>
-    <p class="form-status" role="status"></p><div class="actions"><a class="button secondary" data-download hidden download="enunpunto.txt">${t.download}</a><a class="button secondary" data-email hidden>${t.email}</a></div><p class="privacy-note" id="inquiry-privacy">${e.privacy}</p></form>
+    <p class="form-status" role="status"></p><div class="actions"><a class="button secondary" data-download hidden download="enunpunto.txt">${t.download}</a><a class="button secondary" data-email hidden>${t.email}</a></div><p class="privacy-note" id="inquiry-privacy">${recipient ? e.privacy : r.prep}</p><a class="contact-senior-link" href="${pathForPage(lang,'senior')}">${e.labels.explore} · ${r.senior[1]}</a></form>
     </div></section>`;
 }
 
@@ -144,38 +154,50 @@ function contactStrip(lang,e) {
   return `<section class="contact-strip"><div class="wrap reveal"><h2>${e.labels.talk}</h2>${action(lang,'contact',e.titles[6])}</div></section>`;
 }
 
-function body(lang,page,e,t,recipient) {
-  if (page === 'home') return home(lang,e,t);
+function body(lang,page,e,t,r,recipient) {
+  if (page === 'home') return home(lang,e,t,r);
   const index = sections.indexOf(page);
-  if (page === 'contact') return contact(lang,e,t,recipient);
+  if (page === 'contact') return contact(lang,e,t,r,recipient);
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
+  if (page === 'senior') return hero + seniorExperience(r) + contactStrip(lang,e);
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e);
   const grid = page === 'services' ? solutionGrid(lang,e) : '';
-  const next = sections[index+1];
-  return `${hero}<section class="wrap section page-content">${detailGrid(e,index)}${grid}</section>
-    <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,e.titles[index+1],true)}</div>${contactStrip(lang,e)}`;
+  const additions = {
+    engineering: () => rfDetails(r),
+    automation: () => automationExperience(r),
+    care: () => careExperience(lang,r),
+    business: () => businessExperience(r)
+  };
+  const next = page === 'care' ? 'senior' : sections[index+1];
+  return `${hero}<section class="wrap section page-content">${detailGrid(e,index)}${grid}</section>${additions[page]?.() ?? ''}
+    <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,titleFor(lang,next),true)}</div>${contactStrip(lang,e)}`;
 }
 
 export function render(lang, origin, recipient, page = 'home') {
-  const e = editorial[lang], t = copy[lang];
+  const e = editorial[lang], t = copy[lang], r = refinement[lang];
   const index = sections.indexOf(page);
-  const name = index === -1 ? e.intro : e.titles[index];
-  const description = index === -1 ? t.description : e.summaries[index];
+  const name = page === 'home' ? e.intro : titleFor(lang,page);
+  const description = page === 'senior' ? r.senior[2] : index === -1 ? t.description : e.summaries[index];
   const title = `${name} | ENUNPUNTO`;
   const path = pathForPage(lang,page);
   const alternate = origin ? [
     `<link rel="canonical" href="${origin}${path}">`,
     ...Object.keys(languages).map(key => `<link rel="alternate" hreflang="${key}" href="${origin}${pathForPage(key,page)}">`),
     `<link rel="alternate" hreflang="x-default" href="${origin}${pathForPage('es',page)}">`,
-    `<meta property="og:url" content="${origin}${path}"><meta property="og:image" content="${origin}/images/${photos[page] ?? photos.home}.jpg">`
+    `<meta property="og:url" content="${origin}${path}"><meta property="og:image" content="${origin}${photoPath(page) ?? photoPath('home')}">`
   ].join('\n') : '<meta name="robots" content="noindex">';
   return `<!doctype html><html lang="${lang}" data-page="${page}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071323">
     <title>${title}</title><meta name="description" content="${description}">
     <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
     <meta property="og:locale" content="${localeTags[lang]}"><meta property="og:type" content="website">
-    ${alternate}<link rel="icon" href="/icons/favicon.svg"><link rel="stylesheet" href="/commercial/site.css">
+    ${alternate}${origin ? `<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': page === 'home' ? 'WebSite' : 'WebPage',
+      name: title, description, url: origin + path, inLanguage: lang,
+      publisher: { '@type':'Organization', name:'ENUNPUNTO', url: origin, logo: origin + '/brand/enunpunto-symbol-clean.png' }
+    })}</script>` : ''}<link rel="icon" href="/icons/favicon.svg"><link rel="stylesheet" href="/commercial/site.css">
     <script type="module" src="/commercial/site.js"></script></head><body>
     <a class="skip" href="#main">${t.skip}</a><div class="curtain" aria-hidden="true"><i></i><i></i></div>
-    ${header(lang,page,e)}<main id="main">${body(lang,page,e,t,recipient)}</main>${footer(lang,page,e)}</body></html>`;
+    ${header(lang,page,e)}<main id="main">${body(lang,page,e,t,r,recipient)}</main>${footer(lang,page,e)}</body></html>`;
 }
