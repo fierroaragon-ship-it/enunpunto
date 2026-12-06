@@ -51,3 +51,21 @@ Ver `docs/ARQUITECTURA.md` y `docs/HOJA_DE_RUTA.md`.
 ## v0.3 — ENUNPUNTO Residence
 
 Nueva sección **Residence** basada exclusivamente en el caso de referencia Valadez. Usa 159 entidades *sintéticas* (118 luces, 16 persianas, 25 multimedia), filtros por piso/zona, espacio, disponibilidad y ubicación, más inventario paginado. **No conecta con Casa Valadez.** Ver `docs/RESIDENCE.md`. El adaptador HA v0.2 permanece sin cambios.
+
+## Web comercial
+
+Desde la raíz de P15, ejecuta `node commercial/server.mjs` y abre
+http://127.0.0.1:4175. Las rutas son `/` (ES), `/en/`, `/de/` y `/ru/`.
+El servidor comercial es independiente del servidor de Home/Residence (4173)
+y de Central (4174). Usa Node.js 20+ y no requiere dependencias.
+
+Configura `ENUNPUNTO_SITE_PORT` si necesitas otro puerto. Cuando esté confirmado
+el dominio público, configura `ENUNPUNTO_SITE_ORIGIN` para habilitar canónicas,
+hreflang y sitemap. Sin dominio configurado, la vista local indica no indexar.
+Para alojar el servidor, colócalo detrás de un proxy HTTPS que pueda llegar a su
+interfaz local.
+
+El formulario prepara un archivo de consulta descargable en el navegador. Al
+configurar `ENUNPUNTO_CONTACT_EMAIL` con el correo comercial autorizado, también
+ofrece abrir la consulta en el cliente de correo. El sitio no almacena ni envía
+datos del formulario por su cuenta.
