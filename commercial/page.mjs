@@ -1,6 +1,7 @@
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, pageKeys } from './navigation.mjs';
+import { sceneCopy } from './scene-copy.mjs';
 import { refinement } from './refinement-copy.mjs';
 import { automationExperience, seniorExperience, careExperience, businessExperience, rfDetails } from './experiences.mjs';
 import { map, symbol } from './visuals.mjs';
@@ -65,7 +66,6 @@ function home(lang, e, t, r) {
     <p class="eyebrow">${e.intro}</p><h1>${e.headline[0]} <em>${e.headline[1]}</em></h1><p class="lead">${e.lead}</p>
     <div class="actions">${action(lang,'services',e.labels.services)}${action(lang,'contact',e.labels.talk,true)}</div>
     </div>${eye()}</div></section>
-    <section class="wrap section"><div class="section-heading reveal"><h2>${e.titles[0]}</h2><p>${t.core}</p></div>${solutionGrid(lang,e)}</section>
     <section class="feature-band"><div class="wrap feature-grid reveal">
     <div><p class="eyebrow">${e.titles[1]}</p><h2>${e.details[1][0][0]}</h2><p>${t.rf}</p><div class="actions">${action(lang,'engineering',e.labels.explore)}</div></div>
     <figure class="map-frame">${map()}<figcaption>${e.rf[0]}</figcaption></figure></div></section>
@@ -159,12 +159,12 @@ function body(lang,page,e,t,r,recipient) {
   const index = sections.indexOf(page);
   if (page === 'contact') return contact(lang,e,t,r,recipient);
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
-  if (page === 'senior') return hero + seniorExperience(r) + contactStrip(lang,e);
+  if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e);
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e);
   const grid = page === 'services' ? solutionGrid(lang,e) : '';
   const additions = {
     engineering: () => rfDetails(r),
-    automation: () => automationExperience(r),
+    automation: () => automationExperience(r,sceneCopy[lang]),
     care: () => careExperience(lang,r),
     business: () => businessExperience(r)
   };

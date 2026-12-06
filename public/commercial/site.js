@@ -225,7 +225,15 @@ function bindExperience(wrapper, buttonAttribute, stateAttribute, stageClass) {
   function show(active) {
     stage.dataset.active = active;
     for (const button of buttons) button.setAttribute('aria-pressed',String(button.getAttribute(`data-${buttonAttribute}`) === active));
-    for (const state of states) state.hidden = state.getAttribute(`data-${stateAttribute}`) !== active;
+    for (const state of states) {
+      state.hidden = state.getAttribute(`data-${stateAttribute}`) !== active;
+      if (state.hidden || buttonAttribute !== 'routine') continue;
+      const {light,blinds,temperature,exposure} = state.dataset;
+      stage.style.setProperty('--room-light', Number(light) / 100);
+      stage.style.setProperty('--room-blinds', 1 - Number(blinds) / 100);
+      stage.style.setProperty('--room-exposure', exposure);
+      stage.querySelector('[data-room-temperature]').textContent = `${temperature} °C`;
+    }
   }
   for (const button of buttons) {
     button.addEventListener('click',() => {

@@ -4,22 +4,74 @@ function cards(items) {
   return `<div class="experience-cards reveal">${items.map(([title, description]) => `<article><h3>${title}</h3><p>${description}</p></article>`).join('')}</div>`;
 }
 
-const routineStates = [[72,90,22],[8,20,26],[83,68,22],[24,5,21],[14,0,23],[16,15,27]];
+const routineStates = [
+  [72,90,22,1],
+  [8,20,26,.53],
+  [83,68,22,1.02],
+  [24,5,21,.46],
+  [14,0,23,.40],
+  [38,15,27,.57]
+];
+
 function selection(labels,type) {
   return `<div class="experience-controls">${labels.map((label,index) => `<button type="button" data-${type}="${index}" aria-pressed="${index === 0}">${label}</button>`).join('')}</div>`;
 }
 
-export function automationExperience(r) {
+function roomOverlay() {
+  return `<svg class="room-overlay" viewBox="0 0 1200 800">
+    <defs>
+      <clipPath id="room-blind-clip"><path d="M0 56 194 147V493L0 557ZM350 189H645V451H350Z"/></clipPath>
+      <pattern id="room-slats" width="12" height="14" patternUnits="userSpaceOnUse">
+        <path fill="#d1c7b6" d="M0 0H12V14H0Z"/><path stroke="#817564" stroke-width="2" d="M0 13H12"/>
+      </pattern>
+      <radialGradient id="room-lamp"><stop stop-color="#fff0bb" stop-opacity=".8"/><stop offset="1" stop-color="#ffcb62" stop-opacity="0"/></radialGradient>
+      <linearGradient id="room-screen" x2="1" y2="1"><stop stop-color="#133443"/><stop offset=".58" stop-color="#2e7d9f"/><stop offset="1" stop-color="#a9ecf9"/></linearGradient>
+    </defs>
+    <g clip-path="url(#room-blind-clip)">
+      <path class="room-blind room-blind-left" fill="url(#room-slats)" d="M0 52H195V558H0Z"/>
+      <path class="room-blind room-blind-center" fill="url(#room-slats)" d="M349 185H646V453H349Z"/>
+    </g>
+    <g class="room-light">
+      <ellipse cx="405" cy="387" rx="195" ry="175" fill="url(#room-lamp)"/>
+      <ellipse cx="965" cy="390" rx="174" ry="135" fill="url(#room-lamp)"/>
+      <ellipse cx="1170" cy="450" rx="155" ry="163" fill="url(#room-lamp)"/>
+    </g>
+    <g class="room-cinema">
+      <path d="M1007 281 1179 267 1179 358 1007 361Z" fill="#071323" stroke="#aed7e8" stroke-width="2"/>
+      <path d="M1014 287 1172 275 1172 351 1014 354Z" fill="url(#room-screen)"/>
+      <path d="m1080 298 31 17-31 19Z" fill="#f1fdff"/>
+    </g>
+    <g class="room-access" transform="translate(738 343)">
+      <circle r="26"/>
+      <path class="room-lock-closed" d="M-7 0v-5a7 7 0 0 1 14 0v5"/>
+      <path class="room-lock-open" d="M-7 0v-5a7 7 0 0 1 12-5"/>
+      <rect x="-9" y="-1" width="18" height="15" rx="3"/>
+    </g>
+    <g class="room-audio" transform="translate(407 495)"><circle r="24"/><path d="M1 5v-15l9-2v14M1 5c-8-4-13 5-6 7 4 1 6-2 6-7m9-3c-8-4-13 5-6 7 4 1 6-2 6-7"/></g>
+    <path class="room-pathlight" d="M722 518 807 497 1002 652 867 689Z" fill="url(#room-lamp)"/>
+  </svg>`;
+}
+
+export function automationExperience(r, copy) {
   return `<section class="wrap section experience">
     <h2>${r.sceneTitle}</h2><p>${r.simulation}</p>
     <div class="scene-console" data-scenes>
       <div class="scene-stage" data-active="0" aria-hidden="true">
         <img src="/images/lived-home.jpg" width="1200" height="800" loading="lazy" alt="">
-        <div class="scene-light"></div><div class="scene-shades"></div><i class="scene-sensor"></i>
+        ${roomOverlay()}
+        <div class="room-temperature"><svg viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Z"/><path d="M12 10v7"/></svg><strong data-room-temperature>22 °C</strong></div>
       </div>
       <div class="scene-controls">${selection(r.scenes,'routine')}
-        <div aria-live="polite" aria-atomic="true">${routineStates.map(([light,blinds,temp],index) =>
-          `<dl class="scene-metrics" data-routine-state="${index}" ${index ? 'hidden' : ''}><div><dt>${r.states[0]}</dt><dd>${light}%</dd></div><div><dt>${r.states[1]}</dt><dd>${blinds}%</dd></div><div><dt>${r.states[2]}</dt><dd>${temp} °C</dd></div><div><dt>${r.states[3]}</dt><dd>${r.scenes[index]}</dd></div></dl>`
+        <div class="scene-readout" aria-live="polite" aria-atomic="true">${routineStates.map(([light,blinds,temp,exposure],index) =>
+          `<div data-routine-state="${index}" data-light="${light}" data-blinds="${blinds}" data-temperature="${temp}" data-exposure="${exposure}" ${index ? 'hidden' : ''}>
+            <div class="scene-description"><strong>${r.scenes[index]}</strong><p>${copy.changes[index]}</p></div>
+            <dl class="scene-metrics">
+              <div><dt>${r.states[0]}</dt><dd>${light}%</dd></div><div><dt>${r.states[1]}</dt><dd>${blinds}%</dd></div>
+              <div><dt>${r.states[2]}</dt><dd>${temp} °C</dd></div>
+              <div><dt>${copy.labels[0]}</dt><dd>${copy.access[index]}</dd></div>
+              <div><dt>${copy.labels[1]}</dt><dd>${copy.media[index]}</dd></div>
+            </dl>
+          </div>`
         ).join('')}</div>
       </div>
     </div>
@@ -28,8 +80,9 @@ export function automationExperience(r) {
   </section>`;
 }
 
-export function seniorExperience(r) {
+export function seniorExperience(r, incident) {
   const [title,...steps] = r.night;
+  const incidentIndex = steps.length;
   return `<section class="wrap section experience">
     <h2>${title}</h2><p>${r.simulation}</p>
     <div class="night-console" data-night>
@@ -40,11 +93,25 @@ export function seniorExperience(r) {
           <path d="M100 63v83h468v75" class="night-route"/>
           <g class="night-lights"><ellipse cx="190" cy="145" rx="89" ry="55"/><ellipse cx="337" cy="145" rx="89" ry="55"/><ellipse cx="493" cy="145" rx="89" ry="55"/></g>
           <g class="night-person"><circle cx="100" cy="65" r="13"/><path d="M100 80v22m-15-12 15-7 15 7m-15 12-11 14m11-14 11 14"/></g>
+          <g class="night-incident">
+            <ellipse cx="346" cy="149" rx="104" ry="51" class="incident-floor"/>
+            <path d="M309 150l29 14 32-4 22 14m-53-10 14 18 28-6m-70-25 19-14 20 5m-40 10-14 12" class="incident-person"/>
+            <circle cx="294" cy="146" r="11" class="incident-person"/>
+            <path d="M427 61h26v17h-26zM453 65l11-5v19l-11-5M434 80l-39 38m66-37-38 53" class="incident-sensor"/>
+            <path d="M365 91h168l25-10" class="incident-signal"/>
+          </g>
           <g class="night-alert"><rect x="543" y="37" width="47" height="49" rx="8"/><path d="m552 48 15 12 14-12m-29 25h29"/></g>
         </svg>
       </div>
-      ${selection(steps,'night-step')}
-      <p class="night-status" aria-live="polite">${steps.map((step,index)=>`<span data-night-state="${index}" ${index ? 'hidden' : ''}>${step}</span>`).join('')}</p>
+      ${selection([...steps,incident.trigger],'night-step')}
+      <div aria-live="polite" aria-atomic="true">
+        <p class="night-status">${steps.map((step,index)=>`<span data-night-state="${index}" ${index ? 'hidden' : ''}>${step}</span>`).join('')}</p>
+        <div class="incident-details" data-night-state="${incidentIndex}" hidden>
+          <div><h3>${incident.title}</h3><p>${incident.detection}</p></div>
+          <div class="incident-message"><strong>${incident.alert}</strong><p>${incident.message}</p></div>
+          <p class="incident-note">${incident.disclaimer}</p>
+        </div>
+      </div>
     </div>
     ${cards(r.aging)}
   </section>`;
