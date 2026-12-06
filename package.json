@@ -1,0 +1,14 @@
+{
+  "name": "enunpunto-home",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "ENUNPUNTO Home — local-first smart home demo and integration foundation",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/server.js && node --check src/home.js && node --check src/ha.js && node --check src/residence.js && node --check public/app.js"
+  },
+  "engines": {"node": ">=20"}
+}

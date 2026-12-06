@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {DemoHome,HomeError} from '../src/home.js';
+test('arranca en demo y no incluye credenciales',()=>{const s=new DemoHome().snapshot();assert.equal(s.mode,'demo');assert.equal(s.devices.length,8);assert.equal(JSON.stringify(s).includes('token'),false)});
+test('cambia una luz y emite un snapshot',()=>{const h=new DemoHome();let received=0;h.on('update',()=>received++);h.setDevice('light.sala_principal',{on:false,brightness:30});assert.equal(h.snapshot().devices[0].on,false);assert.equal(h.snapshot().devices[0].brightness,30);assert.equal(received,1)});
+test('rechaza porcentajes inválidos',()=>{const h=new DemoHome();for(const brightness of [-1,101,1.5,'60'])assert.throws(()=>h.setDevice('light.sala_principal',{brightness}),HomeError)});
+test('rechaza propiedades no autorizadas',()=>{const h=new DemoHome();assert.throws(()=>h.setDevice('light.sala_principal',{id:'hacked'}),HomeError);assert.throws(()=>h.setDevice('binary_sensor.puerta',{open:true}),HomeError)});
+test('escenas actualizan dispositivos',()=>{const h=new DemoHome();h.runScene('cine');assert.equal(h.snapshot().devices.find(d=>d.id==='light.sala_ambiental').brightness,25);h.runScene('noche');assert.equal(h.snapshot().devices.filter(d=>d.kind==='light'&&d.on).length,0)});
+test('no hay mutación externa del snapshot',()=>{const h=new DemoHome();const s=h.snapshot();s.devices[0].on=false;assert.equal(h.snapshot().devices[0].on,true)});
+test('escenas desconocidas y dispositivos desconocidos son errores',()=>{const h=new DemoHome();assert.throws(()=>h.runScene('desconocida'),HomeError);assert.throws(()=>h.setDevice('not_real',{on:true}),HomeError)});

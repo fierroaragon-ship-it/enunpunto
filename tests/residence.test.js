@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createReferenceInventory,residenceTemplate,summarizeReference} from '../src/residence.js';
+test('Plantilla con 159 entidades y conteos históricos por categoría',()=>{const items=createReferenceInventory();const s=summarizeReference(items);assert.equal(s.total,159);assert.equal(s.categories.light,118);assert.equal(s.categories.cover,16);assert.equal(s.categories.media,25);assert.equal(s.assigned,100);assert.equal(s.unassigned,59)});
+test('Identificadores únicos y asignación a zonas existentes',()=>{const items=createReferenceInventory();assert.equal(new Set(items.map(x=>x.id)).size,items.length);for(const e of items)assert.ok(!e.zoneId||residenceTemplate.zones.some(z=>z.id===e.zoneId&&z.rooms.includes(e.room)))});
+test('La referencia es sintética y no pretende ser una lectura en vivo',()=>{assert.equal(residenceTemplate.demo,true);assert.ok(residenceTemplate.notice.includes('sintéticos'));assert.ok(createReferenceInventory().every(x=>x.simulated))});
