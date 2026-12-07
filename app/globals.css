@@ -1,3 +1,5 @@
+@import "../public/commercial/buttons.css";
+
 :root {
   --navy: #0d3b56;
   --ocean: #176b8f;
@@ -163,7 +165,7 @@ body[data-scrolled="true"] .site-header {
   color: var(--sky);
 }
 
-.button {
+.button:where(:not(main *)) {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -177,7 +179,7 @@ body[data-scrolled="true"] .site-header {
   transition: background 240ms ease, border-color 240ms ease, transform 240ms ease;
 }
 
-.button:hover {
+.button:where(:not(main *)):hover {
   border-color: var(--navy);
   background: var(--navy);
   transform: translateY(-1px);

@@ -17,6 +17,7 @@ const files = {
   ...Object.fromEntries(technologyLogos.map(file =>
     [`/commercial/technology/${file}`, file.endsWith('.svg') ? 'image/svg+xml' : 'image/png'])),
   '/commercial/site.css': 'text/css; charset=utf-8',
+  '/commercial/buttons.css': 'text/css; charset=utf-8',
   '/commercial/site.js': 'text/javascript; charset=utf-8',
   '/commercial/card-belt.js': 'text/javascript; charset=utf-8',
   '/commercial/sound.js': 'text/javascript; charset=utf-8',
