@@ -74,7 +74,7 @@ function header(lang,page,e,catalog) {
       </div>
     </details>
     ${navLink(lang,page,'ecosystem',e.titles[5])}
-    ${navLink(lang,page,'contact',e.titles[6],mobile ? '' : 'header-contact')}`;
+    ${navLink(lang,page,'contact',e.titles[6],'header-contact')}`;
   return `<header class="masthead"><div class="wrap header-bar">${brand(lang)}
     <nav class="desktop-nav" aria-label="${e.labels.nav}">${nav(false)}</nav>
     <div class="tools">

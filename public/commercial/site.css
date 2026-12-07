@@ -94,8 +94,33 @@ summary::-webkit-details-marker{display:none}
 .service-menu-group>a{padding-inline-start:1.2rem;overflow-wrap:anywhere}
 .mobile-nav .service-menu>summary{padding:.65rem .8rem}
 .mobile-nav .service-menu>.service-dropdown{position:static;width:auto;min-width:0;max-height:none;box-shadow:none;overflow:visible}
-.header-contact{display:none;border:1px solid #9ee8ff91;border-radius:5px;padding:.58rem .8rem;font-weight:760;font-size:.83rem;box-shadow:0 3px 12px #2474b535;transition:background .24s,color .24s,border-color .24s,box-shadow .24s}
-.header-contact:hover,.header-contact:focus-visible{background:var(--cyan);color:var(--navy);box-shadow:0 5px 15px #328dd352}
+.masthead a.header-contact {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  padding: .58rem .95rem;
+  border: 1px solid #c5f6ff;
+  border-radius: 8px;
+  background: var(--cyan);
+  color: var(--navy);
+  font-size: .83rem;
+  font-weight: 760;
+  box-shadow: 0 4px 14px #32a9db48;
+  transition: background .24s, border-color .24s, box-shadow .24s;
+}
+.masthead a.header-contact:is(:hover,:focus-visible) {
+  background: #c5f6ff;
+  color: var(--navy);
+  box-shadow: 0 5px 18px #32a9db66;
+}
+.masthead a.header-contact:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+.mobile-nav > .dropdown > .header-contact {
+  margin: .35rem .2rem .2rem;
+}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#081726;color:var(--white)}
 .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 52%;z-index:-3}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#071323 0%,#071323f0 34%,#102b42a8 100%)}
@@ -214,7 +239,7 @@ form .primary:disabled{opacity:.55}
   .demo-item{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}.demo-item:nth-child(even){grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.demo-item:nth-child(even) figure{grid-row:1;grid-column:1}.demo-item:nth-child(even)>div{grid-column:2}
   .process{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-@media(min-width:1180px){.desktop-nav,.header-contact{display:flex}.mobile-nav{display:none}}
+@media(min-width:1180px){.desktop-nav{display:flex}.mobile-nav{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal.is-pending{opacity:1;transform:none}html[data-page=home] .curtain{display:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 .privacy-note{font-size:.87rem;border-top:1px solid #6b8faf57;padding-top:.8rem}

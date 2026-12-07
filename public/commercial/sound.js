@@ -1,6 +1,7 @@
 import { mouseClickWav } from './mouse-click.js';
 
 const preferenceKey = 'enunpunto-commercial-sound';
+const interactionWindow = 78;
 // Restored opening score, aligned to the approved 3.8-second CSS timeline.
 const openingCues = [
   [.344,154,80,.027,.26,'triangle'],
@@ -98,9 +99,13 @@ export function bindSound(motion) {
   }
 
   async function interactionClick() {
-    if (!available() || (audio?.state !== 'running' && !await unlock())) return;
+    if (!available()) return;
+    const clicked = performance.now();
+    if (audio?.state !== 'running' && !await (gestureResume ?? unlock())) return;
     const buffer = recording ?? await decoding;
-    if (buffer && available() && audio.state === 'running') play(buffer, audio.currentTime);
+    if (buffer && performance.now() - clicked <= interactionWindow && available() && audio.state === 'running') {
+      play(buffer, audio.currentTime);
+    }
   }
 
   function softTone(when, from, to, volume, duration, type) {
@@ -178,7 +183,7 @@ export function bindSound(motion) {
     if (!available()) return;
     if (audio?.state !== 'running') {
       const selected = performance.now();
-      if (!await gestureResume || performance.now() - selected > 78 || !available() || audio?.state !== 'running') return;
+      if (!await gestureResume || performance.now() - selected > interactionWindow || !available() || audio?.state !== 'running') return;
     }
     stopDetent();
     const source = audio.createBufferSource();
@@ -192,7 +197,7 @@ export function bindSound(motion) {
     source.start();
   }
 
-  toggle.addEventListener('click', async event => {
+  toggle.addEventListener('click', event => {
     if (!event.isTrusted) return;
     enabled = !enabled;
     toggle.setAttribute('aria-pressed', String(enabled));
@@ -202,10 +207,7 @@ export function bindSound(motion) {
       // The preference remains available for this page.
     }
     updateMute();
-    if (enabled) {
-      prime();
-      void interactionClick();
-    }
+    if (enabled) gestureResume = unlock();
   });
 
   replay.addEventListener('click', event => {
@@ -271,7 +273,7 @@ export function bindSound(motion) {
     if (url.origin !== location.origin || url.pathname === location.pathname && url.search === location.search) return;
     event.preventDefault();
     navigating = true;
-    setTimeout(() => location.assign(url.href), 78);
+    setTimeout(() => location.assign(url.href), interactionWindow);
   });
   addEventListener('pageshow', () => { navigating = false; });
 
