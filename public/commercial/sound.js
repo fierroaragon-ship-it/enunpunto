@@ -23,6 +23,7 @@ export function bindSound(motion) {
   let enabled = false;
   let audio;
   let output;
+  let openingOutput;
   let recording;
   let scheduledIntro;
   let resuming;
@@ -52,19 +53,23 @@ export function bindSound(motion) {
     output = audio.createGain();
     output.gain.value = .65;
     output.connect(audio.destination);
+    openingOutput = audio.createGain();
+    openingOutput.gain.value = .65;
+    openingOutput.connect(audio.destination);
     const bytes = Uint8Array.from(atob(mouseClickWav), char => char.charCodeAt(0));
     recording = audio.decodeAudioData(bytes.buffer).catch(() => null);
   }
 
-  async function unlock() {
-    if (!available()) return false;
+  async function unlock(replay = false) {
+    if (!(replay ? Context : available())) return false;
     try {
       initialize();
-      if (audio.state !== 'running') {
+      if (audio.state !== 'running' && replay) await audio.resume();
+      else if (audio.state !== 'running') {
         resuming ??= audio.resume().catch(() => {}).finally(() => { resuming = undefined; });
         await resuming;
       }
-      return available() && audio.state === 'running';
+      return (replay || available()) && audio.state === 'running';
     } catch {
       return false;
     }
@@ -94,7 +99,7 @@ export function bindSound(motion) {
     level.gain.setValueAtTime(.0001,when);
     level.gain.exponentialRampToValueAtTime(volume,when + duration * .22);
     level.gain.exponentialRampToValueAtTime(.0001,when + duration);
-    oscillator.connect(level).connect(output);
+    oscillator.connect(level).connect(openingOutput);
     oscillator.onended = () => {
       introTracks.delete(oscillator);
       oscillator.disconnect();
@@ -110,12 +115,12 @@ export function bindSound(motion) {
     introTracks.clear();
   }
 
-  function openingSound() {
-    if (!available() || audio?.state !== 'running' || document.hidden) return false;
-    const clock = mark.getAnimations().find(animation => animation.animationName === 'intro-clock');
-    if (!clock || clock === scheduledIntro || clock.playState === 'finished') return false;
-    const elapsed = (clock.currentTime ?? 0) / 1000;
-    const cues = openingCues.filter(([time]) => time >= elapsed - .04);
+  function openingSound(replay = false) {
+    if ((!replay && !available()) || audio?.state !== 'running' || document.hidden) return false;
+    const clock = mark.getAnimations?.().find(animation => animation.animationName === 'intro-clock');
+    if (!replay && (!clock || clock === scheduledIntro || clock.playState === 'finished')) return false;
+    const elapsed = (clock?.currentTime ?? 0) / 1000;
+    const cues = replay ? openingCues : openingCues.filter(([time]) => time >= elapsed - .04);
     if (!cues.length) return false;
     scheduledIntro = clock;
     cancelOpening();
@@ -176,16 +181,17 @@ export function bindSound(motion) {
       // The preference remains available for this page.
     }
     updateMute();
-    if (enabled && await unlock() && !openingSound()) void interactionClick();
+    if (enabled) void interactionClick();
   });
 
   replay.addEventListener('click', async event => {
     if (!event.isTrusted || motion.matches || replayPending || curtain.classList.contains('is-replaying')) return;
     replayPending = true;
-    if (available()) {
-      // Safari may defer or deny resume. Give it a chance without blocking the visual replay.
+    let authorized = false;
+    if (Context) {
+      // This trusted click asks the browser to resume audio for this replay only.
       let timeout;
-      await Promise.race([unlock(), new Promise(resolve => { timeout = setTimeout(resolve,180); })]);
+      authorized = await Promise.race([unlock(true), new Promise(resolve => { timeout = setTimeout(resolve,400,false); })]);
       clearTimeout(timeout);
     }
     replayPending = false;
@@ -195,7 +201,7 @@ export function bindSound(motion) {
     curtain.classList.remove('intro-reset');
     curtain.classList.add('is-replaying');
     replayTimer = setTimeout(endReplay,3900);
-    openingSound();
+    if (authorized) openingSound(true);
   });
   function endReplay() {
     clearTimeout(replayTimer);
@@ -213,7 +219,6 @@ export function bindSound(motion) {
   if (available() && document.documentElement.dataset.page === 'home') {
     try {
       initialize();
-      audio.addEventListener('statechange',openingSound);
       openingSound();
     } catch {
       // Replay can still be attempted from its explicit control.
@@ -226,7 +231,7 @@ export function bindSound(motion) {
     if (!event.isTrusted || navigator.userActivation?.isActive === false ||
       (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return;
     if (event.target.closest?.('[data-intro-replay], .sound')) return;
-    void unlock().then(openingSound);
+    void unlock();
   }
 
   for (const type of ['pointerdown','pointerup','touchend','keydown']) {

@@ -1,3 +1,5 @@
+import { careDestination } from "../commercial/navigation.mjs";
+
 export type Locale = "en" | "es";
 
 export const localeNames: Record<Locale, string> = {
@@ -37,6 +39,7 @@ export const slugs = {
 export type PageKey = keyof typeof slugs.en;
 
 export function pathFor(locale: Locale, page: PageKey) {
+  if (page === "propertyCare") return careDestination(locale);
   const slug = slugs[locale][page];
   if (locale === "en") return slug ? `/${slug}` : "/en";
   return slug ? `/es/${slug}` : "/";

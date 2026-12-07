@@ -142,52 +142,91 @@ export function mountCardBelt(root, motion, sound) {
     navigate(event.key);
   });
 
-  viewport.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    if (event.isTrusted && event.pointerType === 'mouse') sound.prime();
+  // Keep Beauty Belt's axis lock, velocity samples and magnetic snap for both input paths.
+  function begin(id,x,y) {
     suppressClick = false;
-    gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,samples:[{x:event.clientX,time:performance.now()}]};
-  });
-  viewport.addEventListener('pointermove', event => {
+    gesture = {id,x,y,samples:[{x,time:performance.now()}]};
+  }
+
+  function dragTo(id,clientX,clientY) {
     const drag = gesture;
-    if (drag?.id !== event.pointerId) return;
-    const x = event.clientX-drag.x;
-    const y = event.clientY-drag.y;
+    if (drag?.id !== id) return false;
+    const x = clientX-drag.x;
+    const y = clientY-drag.y;
     if (!drag.dragging) {
       if (Math.abs(y)>8 && Math.abs(y)>Math.abs(x)) {
         gesture = undefined;
-        suppressClick = true;
-        return;
+        return false;
       }
-      if (Math.abs(x)<8 || Math.abs(x)<=Math.abs(y)) return;
+      if (Math.abs(x)<8 || Math.abs(x)<=Math.abs(y)) return false;
       stop();
       drag.start = position;
       drag.dragging = true;
       suppressClick = true;
       viewport.classList.add('is-dragging');
-      viewport.setPointerCapture(event.pointerId);
     }
     const time = performance.now();
     drag.samples = drag.samples.filter(sample=>time-sample.time<=160);
-    drag.samples.push({x:event.clientX,time});
+    drag.samples.push({x:clientX,time});
     render(drag.start-x/step,true);
-  });
+    return true;
+  }
 
-  function release(event) {
+  function release(id,cancelled) {
     const drag = gesture;
-    if (drag?.id !== event.pointerId) return;
+    if (drag?.id !== id) return;
     gesture = undefined;
     if (!drag.dragging) return;
     viewport.classList.remove('is-dragging');
-    if (event.isTrusted && event.type === 'pointerup') sound.prime();
     const latest = drag.samples.at(-1);
     const first = drag.samples.find(sample=>latest.time-sample.time<=105);
     const elapsed = latest.time-first.time;
-    const velocity = motion.matches || event.type !== 'pointerup' || elapsed<12 || performance.now()-latest.time>130
+    const velocity = motion.matches || cancelled || elapsed<12 || performance.now()-latest.time>130
       ? 0 : clamp(-2,2,(first.x-latest.x)/(elapsed*step)*185);
-    snap(Math.round(position+velocity),event.type==='pointerup');
+    snap(Math.round(position+velocity),!cancelled);
   }
-  for (const event of ['pointerup','pointercancel','lostpointercapture']) viewport.addEventListener(event,release);
+
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0) return;
+    if (event.isTrusted && event.pointerType === 'mouse') sound.prime();
+    begin(event.pointerId,event.clientX,event.clientY);
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    if (dragTo(event.pointerId,event.clientX,event.clientY) && !viewport.hasPointerCapture(event.pointerId)) {
+      viewport.setPointerCapture(event.pointerId);
+    }
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    viewport.addEventListener(type,event => {
+      if (event.pointerType !== 'touch') release(event.pointerId,type !== 'pointerup');
+    });
+  }
+
+  // Handle Safari's native touch stream before it cancels pointer events for scrolling.
+  viewport.addEventListener('touchstart',event => {
+    if (event.touches.length !== 1) {
+      if (gesture) release(gesture.id,true);
+      return;
+    }
+    const touch = event.changedTouches[0];
+    begin(`touch:${touch.identifier}`,touch.clientX,touch.clientY);
+  },{passive:true});
+  viewport.addEventListener('touchmove',event => {
+    if (event.touches.length !== 1) {
+      if (gesture) release(gesture.id,true);
+      return;
+    }
+    const touch = event.touches[0];
+    const id = `touch:${touch.identifier}`;
+    if (dragTo(id,touch.clientX,touch.clientY) && event.cancelable) event.preventDefault();
+  },{passive:false});
+  for (const type of ['touchend','touchcancel']) {
+    viewport.addEventListener(type,event => {
+      for (const touch of event.changedTouches) release(`touch:${touch.identifier}`,type === 'touchcancel');
+    },{passive:true});
+  }
+
   viewport.addEventListener('pointerleave',event => {
     if (event.pointerType==='mouse' && !gesture?.dragging) gesture=undefined;
   });

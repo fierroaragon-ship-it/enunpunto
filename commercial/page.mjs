@@ -10,8 +10,7 @@ import { map, symbol } from './visuals.mjs';
 const photos = {
   home: 'modern-home',
   services: 'editorial-home',
-  automation: 'discreet-technology',
-  care: 'senior-safe-home'
+  automation: 'discreet-technology'
 };
 const featurePhotos = { senior: '/commercial/older-adults.webp', business: '/commercial/enterprise-rack.webp' };
 const photoPath = page => featurePhotos[page] ?? (photos[page] ? `/images/${photos[page]}.jpg` : undefined);
@@ -92,8 +91,7 @@ function solutionGrid(lang,e,r) {
     ['services', r.inquiry[0], local.infrastructure, infrastructureArt()],
     ['engineering', e.titles[1], e.summaries[1], rfArt(6,local.signal,lang)],
     ['automation', e.titles[2], e.summaries[2], photo('/images/discreet-technology.jpg')],
-    ['care', e.titles[3], e.summaries[3], photo('/images/maintenance-detail.jpg')],
-    ['senior', r.senior[1], r.senior[2], photo('/commercial/older-adults.webp')],
+    ['senior', r.senior[1], `${r.senior[2]} ${e.summaries[3]}`, photo('/commercial/older-adults.webp')],
     ['business', e.titles[4], e.summaries[4], photo('/commercial/enterprise-rack.webp')],
     ['ecosystem', e.titles[5], e.summaries[5], photo('/commercial/enunpunto-demo-central.webp')]
   ];
@@ -120,8 +118,8 @@ function pageHero(lang, page, e, index) {
     </div></section>`;
 }
 
-function detailGrid(e,index) {
-  return `<div class="detail-grid reveal">${e.details[index].map(([title,body]) => `<article><h2>${title}</h2><p>${body}</p></article>`).join('')}</div>`;
+function detailGrid(e,index,heading = 'h2') {
+  return `<div class="detail-grid reveal">${e.details[index].map(([title,body]) => `<article><${heading}>${title}</${heading}><p>${body}</p></article>`).join('')}</div>`;
 }
 
 function engineering(lang,e,t) {
@@ -178,16 +176,19 @@ function body(lang,page,e,t,r,recipient) {
   const index = sections.indexOf(page);
   if (page === 'contact') return contact(lang,e,t,r,recipient);
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
-  if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e,page);
+  if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) + contactStrip(lang,e,page) +
+    `<section id="residential-care" aria-labelledby="residential-care-title">
+      <div class="wrap section page-content"><h2 id="residential-care-title">${e.titles[3]}</h2><p>${e.summaries[3]}</p>
+      ${detailGrid(e,3,'h3')}</div>${careExperience(r)}
+    </section>` + contactStrip(lang,e,'care');
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e,page);
   const grid = page === 'services' ? solutionGrid(lang,e,r) : '';
   const additions = {
     engineering: () => rfDetails(r,polish[lang],lang),
     automation: () => automationExperience(r,sceneCopy[lang],polish[lang]),
-    care: () => careExperience(lang,r),
     business: () => businessExperience(r)
   };
-  const next = page === 'care' ? 'senior' : sections[index+1];
+  const next = pageKeys[pageKeys.indexOf(page)+1];
   return `${hero}<section class="wrap section page-content"${page === 'services' ? ' id="infraestructura"' : ''}>${detailGrid(e,index)}${grid}</section>${additions[page]?.() ?? ''}
     <div class="wrap next-area"><span>${e.labels.next}</span>${action(lang,next,titleFor(lang,next),true)}</div>${contactStrip(lang,e,page)}`;
 }

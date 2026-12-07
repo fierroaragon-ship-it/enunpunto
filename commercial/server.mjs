@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { render } from './page.mjs';
-import { homes, pageKeys, pathForPage } from './navigation.mjs';
+import { careDestination, homes, pageKeys, pathForPage } from './navigation.mjs';
 import { getOrigin, getRecipient, pageHeaders } from './config.mjs';
 
 const origin = getOrigin(process.env.ENUNPUNTO_SITE_ORIGIN);
@@ -10,6 +10,7 @@ const locales = Object.keys(homes);
 const pages = new Map(locales.flatMap(lang => pageKeys.map(page => [
   pathForPage(lang, page), render(lang, origin, recipient, page)
 ])));
+const oldCareRoutes = new Map(locales.map(lang => [pathForPage(lang,'care'),careDestination(lang)]));
 const assets = new Map();
 const files = {
   '/commercial/site.css': 'text/css; charset=utf-8',
@@ -46,9 +47,16 @@ if (origin) {
 }
 
 createServer((request, response) => {
-  const path = request.url.split('?')[0];
+  const url = new URL(request.url,'http://localhost');
+  const path = url.pathname;
   if (!['GET','HEAD'].includes(request.method)) {
     response.writeHead(405, { ...pageHeaders, Allow: 'GET, HEAD' }).end();
+    return;
+  }
+  const care = oldCareRoutes.get(path.replace(/\/$/,''));
+  if (care) {
+    const [destination,anchor] = care.split('#');
+    response.writeHead(308,{ ...pageHeaders, Location: `${destination}${url.search}#${anchor}` }).end();
     return;
   }
   const alias = path === '/es' ? '/' : path.length > 1 && path.endsWith('/') ? path.slice(0,-1) : null;

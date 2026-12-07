@@ -1,4 +1,4 @@
-import { pageForSlug } from './navigation.mjs';
+import { careDestination, pageForSlug } from './navigation.mjs';
 import { render } from './page.mjs';
 import { getOrigin, getRecipient, pageHeaders } from './config.mjs';
 
@@ -11,8 +11,13 @@ export function commercialPage(lang, page = 'home') {
   });
 }
 
-export async function localizedSection(lang, context) {
+export async function localizedSection(lang, context, request) {
   const { section } = await context.params;
   const key = pageForSlug(lang, section);
+  if (key === 'care') {
+    const location = new URL(careDestination(lang),request.url);
+    location.search = new URL(request.url).search;
+    return Response.redirect(location,308);
+  }
   return key ? commercialPage(lang, key) : new Response(null, { status: 404 });
 }

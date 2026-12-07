@@ -1,10 +1,9 @@
 import { rfArt } from './polish.mjs';
-import { pathForPage } from './navigation.mjs';
 
 const automationImages = [
-  '/images/lived-home.jpg',
-  '/images/property-service.jpg',
   '/images/editorial-home.jpg',
+  '/images/property-service.jpg',
+  '/images/modern-home.jpg',
   '/images/discreet-technology.jpg'
 ];
 
@@ -100,7 +99,6 @@ export function automationExperience(r, copy, polish) {
       </div>
     </div>
     ${cards(r.automation,polish.carousel)}
-    <div class="editorial-photos reveal" aria-hidden="true"><img src="/images/editorial-home.jpg" loading="lazy" alt=""><img src="/images/modern-home.jpg" loading="lazy" alt=""><img src="/images/discreet-technology.jpg" loading="lazy" alt=""></div>
   </section>`;
 }
 
@@ -141,12 +139,12 @@ export function seniorExperience(r, incident) {
   </section>`;
 }
 
-export function careExperience(lang,r) {
+export function careExperience(r) {
   const [title,...items] = r.care;
   const frequency = items.pop();
   return `<section class="wrap section editorial-pair reveal"><img src="/images/maintenance-detail.jpg" alt="" loading="lazy"><div>
-    <h2>${title}</h2><ul class="capability-list">${items.map(item=>`<li>${item}</li>`).join('')}</ul>
-    <p>${frequency}</p><div class="actions"><a class="button secondary" href="${pathForPage(lang,'senior')}">${r.senior[1]}</a></div>
+    <h3>${title}</h3><ul class="capability-list">${items.map(item=>`<li>${item}</li>`).join('')}</ul>
+    <p>${frequency}</p>
     </div></section>`;
 }
 

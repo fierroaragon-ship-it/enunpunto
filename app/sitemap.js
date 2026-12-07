@@ -6,7 +6,7 @@ import { homes, pageKeys, pathForPage } from "../commercial/navigation.mjs";
 export const dynamic = "force-dynamic";
 
 export default function sitemap() {
-  const pages = Object.keys(slugs.en).filter((page) => page !== "home");
+  const pages = Object.keys(slugs.en).filter((page) => page !== "home" && page !== "propertyCare");
   const localeKeys = Object.keys(homes);
   const commercial = pageKeys.flatMap((page) => {
     const languages = Object.fromEntries(localeKeys.map((lang) => [

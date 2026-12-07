@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ContactForm } from "@/components/contact-form";
 import { HomePage } from "@/components/home-page";
 import { SiteFooter } from "@/components/site-footer";
@@ -15,6 +15,7 @@ type PageProps = { params: Promise<{ slug?: string[] }> };
 function getPage(slug?: string[]) {
   const parsed = pageFromSegments(slug);
   if (!parsed) notFound();
+  if (parsed.page === "propertyCare") permanentRedirect(pathFor(parsed.locale, "propertyCare"));
   return parsed;
 }
 
