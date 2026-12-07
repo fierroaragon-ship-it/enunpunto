@@ -218,12 +218,19 @@ form .primary:disabled{opacity:.55}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal.is-pending{opacity:1;transform:none}html[data-page=home] .curtain{display:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 .privacy-note{font-size:.87rem;border-top:1px solid #6b8faf57;padding-top:.8rem}
-.hero h1{letter-spacing:-.054em;text-wrap:initial}
+.hero h1{
+  font-family:"Poiret One",Manrope,"Manrope Cyrillic",system-ui,sans-serif;
+  font-size:clamp(1.8rem,8.4vw,4.55rem);
+  font-weight:400;
+  line-height:1.04;
+  letter-spacing:-.024em;
+  text-wrap:initial;
+}
 .rf-grid h1,.contact-grid h1{font-size:clamp(2.55rem,5.5vw,5.3rem);letter-spacing:-.058em;text-wrap:initial}
 .contact-grid,.rf-grid{padding-block:clamp(36px,6vw,88px)}
 .brand img{width:39px;height:23px}
 @media(max-width:370px){.brand img{width:29px;height:18px}}
-@media(min-width:1180px){.hero h1{font-size:clamp(5.1rem,5.75vw,7.15rem)}}
+@media(min-width:850px){.hero h1{font-size:clamp(2.65rem,5.05vw,6.6rem)}}
 
 /* Commercial demonstrations */
 .experience > p{max-width:75ch}
