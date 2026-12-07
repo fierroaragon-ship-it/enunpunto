@@ -113,13 +113,13 @@ function home(lang, e, t, catalog) {
     <p class="eyebrow">${e.intro}</p><h1>${e.headline[0]} <em>${e.headline[1]}</em></h1><p class="lead">${e.lead}</p>
     <div class="actions">${action(lang,'services',e.labels.services)}${action(lang,'contact',e.labels.talk,true)}</div>
     </div>${eye()}</div></section>
+    ${technologyBelts(lang)}
     <section class="wrap section page-content home-service-directory">
       <h2>${e.titles[0]}</h2>
       ${solutionGrid(catalog.flatMap(({services}) => services),e)}
     </section>
     <section class="process-band"><div class="wrap section"><h2 class="reveal">${e.labels.process}</h2><ol class="process reveal" data-process>
     ${t.process.map(([name,text],index) => `<li><span class="process-icon" aria-hidden="true">${processIcons[index]}</span><h3>${name}</h3><p>${text}</p></li>`).join('')}</ol></div></section>
-    ${technologyBelts(lang)}
     <section class="wrap section editorial-pair reveal">
       <div><h2>${e.titles[5]}</h2><p>${e.summaries[5]}</p>
       <ul class="capability-list">${e.details[5].map(([name]) => `<li>ENUNPUNTO ${name}</li>`).join('')}</ul>
