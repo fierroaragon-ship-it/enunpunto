@@ -1,16 +1,17 @@
 import { mouseClickWav } from './mouse-click.js';
 
 const preferenceKey = 'enunpunto-commercial-sound';
-// Timing and pitches recovered from the opening in 588ea99, with a softer mix.
+// Restored opening score, aligned to the approved 3.8-second CSS timeline.
 const openingCues = [
-  [.38,154,80,.045,.28,'triangle'],
-  [.67,195.99,261.63,.032,.44,'sine'],
-  [.98,261.63,293.66,.027,.46,'sine'],
-  [1.24,329.63,392,.023,.47,'sine'],
-  [1.73,196,196,.045,.55,'sine'],
-  [1.77,293.66,293.66,.028,.48,'sine'],
-  [1.81,392,392,.020,.48,'sine'],
-  [2.76,165,123,.029,.62,'sine']
+  [.344,154,80,.027,.26,'triangle'],
+  [.50,154,80,.045,.28,'triangle'],
+  [.646,195.99,261.63,.032,.44,'sine'],
+  [.95,261.63,293.66,.027,.46,'sine'],
+  [1.178,329.63,392,.023,.47,'sine'],
+  [1.786,196,196,.045,.55,'sine'],
+  [1.82,293.66,293.66,.028,.48,'sine'],
+  [1.86,392,392,.020,.48,'sine'],
+  [2.774,165,123,.029,.68,'sine']
 ];
 
 export function bindSound(motion) {
@@ -24,6 +25,10 @@ export function bindSound(motion) {
   let output;
   let recording;
   let scheduledIntro;
+  let resuming;
+  let replayPending = false;
+  let detent;
+  let playingDetent;
   const introTracks = new Set();
   let replayTimer;
   let navigating = false;
@@ -43,6 +48,7 @@ export function bindSound(motion) {
   function initialize() {
     if (audio && audio.state !== 'closed') return;
     audio = new Context();
+    detent = undefined;
     output = audio.createGain();
     output.gain.value = .65;
     output.connect(audio.destination);
@@ -51,16 +57,16 @@ export function bindSound(motion) {
   }
 
   async function unlock() {
-    if (!available() || navigator.userActivation?.hasBeenActive === false) return null;
+    if (!available()) return false;
     try {
       initialize();
-      const [, buffer] = await Promise.all([
-        audio.state === 'running' ? undefined : audio.resume(),
-        recording
-      ]);
-      return available() && audio.state === 'running' ? buffer : null;
+      if (audio.state !== 'running') {
+        resuming ??= audio.resume().catch(() => {}).finally(() => { resuming = undefined; });
+        await resuming;
+      }
+      return available() && audio.state === 'running';
     } catch {
-      return null;
+      return false;
     }
   }
 
@@ -74,8 +80,9 @@ export function bindSound(motion) {
   }
 
   async function interactionClick() {
-    const buffer = await unlock();
-    if (buffer) play(buffer, audio.currentTime);
+    if (!await unlock()) return;
+    const buffer = await recording;
+    if (buffer && available() && audio.state === 'running') play(buffer, audio.currentTime);
   }
 
   function softTone(when, from, to, volume, duration, type) {
@@ -98,32 +105,65 @@ export function bindSound(motion) {
     return oscillator;
   }
 
-  async function openingSound(autoplay = false) {
-    const clock = mark.getAnimations?.().find(animation => animation.animationName === 'intro-clock');
-    if (!clock || clock === scheduledIntro || (clock.currentTime ?? 0) >= 2750) return false;
-    if (autoplay ? audio?.state !== 'running' : !await unlock()) return false;
-    if (clock === scheduledIntro || clock.playState === 'idle' || !available()) return false;
+  function cancelOpening() {
+    for (const oscillator of introTracks) oscillator.stop();
+    introTracks.clear();
+  }
+
+  function openingSound() {
+    if (!available() || audio?.state !== 'running' || document.hidden) return false;
+    const clock = mark.getAnimations().find(animation => animation.animationName === 'intro-clock');
+    if (!clock || clock === scheduledIntro || clock.playState === 'finished') return false;
     const elapsed = (clock.currentTime ?? 0) / 1000;
-    const cues = openingCues.filter(([time]) => time > elapsed + .01);
+    const cues = openingCues.filter(([time]) => time >= elapsed - .04);
     if (!cues.length) return false;
     scheduledIntro = clock;
-    const zero = audio.currentTime - elapsed;
-    for (const [time,...cue] of cues) introTracks.add(softTone(zero + time, ...cue));
+    cancelOpening();
+    const now = audio.currentTime;
+    for (const [time,...cue] of cues) {
+      introTracks.add(softTone(now + Math.max(0,time-elapsed),...cue));
+    }
     return true;
+  }
+
+  function stopDetent() {
+    if (playingDetent) {
+      playingDetent.stop();
+      playingDetent = undefined;
+    }
   }
 
   function updateMute() {
     if (output) output.gain.value = available() ? .65 : 0;
     if (!available()) {
-      for (const oscillator of introTracks) oscillator.stop();
-      introTracks.clear();
+      cancelOpening();
+      stopDetent();
     }
   }
 
   function selection() {
-    if (available() && audio?.state === 'running') {
-      softTone(audio.currentTime + .004, 485, 420, .039, .071, 'sine');
+    if (!available() || audio?.state !== 'running') return;
+    // Exact detent waveform and direct output from Katri's beltSound.js.
+    if (!detent) {
+      detent = audio.createBuffer(1,Math.floor(audio.sampleRate*.038),audio.sampleRate);
+      const data = detent.getChannelData(0);
+      for (let i=0;i<data.length;i++) {
+        const time = i/audio.sampleRate;
+        const envelope = Math.min(1,time/.0015) * Math.exp(-time*148) * (1-i/data.length);
+        data[i] = .16 * envelope * (Math.sin(2*Math.PI*(930*time-2600*time*time)) +
+          .32*Math.sin(2*Math.PI*1580*time));
+      }
     }
+    stopDetent();
+    const source = audio.createBufferSource();
+    source.buffer = detent;
+    source.connect(audio.destination);
+    playingDetent = source;
+    source.onended = () => {
+      source.disconnect();
+      if (playingDetent === source) playingDetent = undefined;
+    };
+    source.start();
   }
 
   toggle.addEventListener('click', async event => {
@@ -136,21 +176,31 @@ export function bindSound(motion) {
       // The preference remains available for this page.
     }
     updateMute();
-    if (enabled && !await openingSound()) void interactionClick();
+    if (enabled && await unlock() && !openingSound()) void interactionClick();
   });
 
-  replay.addEventListener('click', event => {
-    if (!event.isTrusted || motion.matches || curtain.classList.contains('is-replaying')) return;
+  replay.addEventListener('click', async event => {
+    if (!event.isTrusted || motion.matches || replayPending || curtain.classList.contains('is-replaying')) return;
+    replayPending = true;
+    if (available()) {
+      // Safari may defer or deny resume. Give it a chance without blocking the visual replay.
+      let timeout;
+      await Promise.race([unlock(), new Promise(resolve => { timeout = setTimeout(resolve,180); })]);
+      clearTimeout(timeout);
+    }
+    replayPending = false;
+    if (motion.matches) return;
     curtain.classList.add('intro-reset');
     void curtain.offsetWidth;
     curtain.classList.remove('intro-reset');
     curtain.classList.add('is-replaying');
-    replayTimer = setTimeout(endReplay, 3900);
-    void openingSound();
+    replayTimer = setTimeout(endReplay,3900);
+    openingSound();
   });
   function endReplay() {
     clearTimeout(replayTimer);
     curtain.classList.remove('is-replaying');
+    cancelOpening();
   }
   mark.addEventListener('animationend', event => {
     if (event.target === mark && event.animationName === 'intro-clock') endReplay();
@@ -162,27 +212,32 @@ export function bindSound(motion) {
 
   if (available() && document.documentElement.dataset.page === 'home') {
     try {
-      // A suspended context stays silent until the browser accepts a user gesture.
       initialize();
-      if (audio.state === 'running') void openingSound(true);
+      audio.addEventListener('statechange',openingSound);
+      openingSound();
     } catch {
       // Replay can still be attempted from its explicit control.
     }
   }
 
-  const interactive = 'button, summary, a[href], select';
-  document.addEventListener('keydown', event => {
-    if (event.isTrusted && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey &&
-      !event.target.closest?.(interactive)) void openingSound();
-  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelOpening(); });
 
+  function primeFromGesture(event) {
+    if (!event.isTrusted || navigator.userActivation?.isActive === false ||
+      (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return;
+    if (event.target.closest?.('[data-intro-replay], .sound')) return;
+    void unlock().then(openingSound);
+  }
+
+  for (const type of ['pointerdown','pointerup','touchend','keydown']) {
+    document.addEventListener(type,primeFromGesture,{capture:true,passive:true});
+  }
+
+  const interactive = 'button, summary, a[href], select';
   document.addEventListener('click', event => {
     if (!event.isTrusted || !available() || event.defaultPrevented || event.button !== 0) return;
     const control = event.target.closest?.(interactive);
-    if (!control) {
-      void openingSound();
-      return;
-    }
+    if (!control) return;
     if (control.matches('.sound, [data-intro-replay], [data-belt-step], :disabled, [aria-disabled="true"]') || navigating) return;
     void interactionClick();
 

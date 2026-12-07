@@ -1,14 +1,25 @@
 import { rfArt } from './polish.mjs';
 import { pathForPage } from './navigation.mjs';
 
+const automationImages = [
+  '/images/lived-home.jpg',
+  '/images/property-service.jpg',
+  '/images/editorial-home.jpg',
+  '/images/discreet-technology.jpg'
+];
+
 function cards(items, labels) {
-  const articles = items.map(([title, description]) => `<article><h3>${title}</h3><p>${description}</p></article>`).join('');
+  const articles = items.map(([title, description], index) => `<article>${labels
+    ? `<img class="belt-photo" src="${automationImages[index]}" loading="lazy" decoding="async" draggable="false" alt="">`
+    : ''}<h3>${title}</h3><p>${description}</p></article>`).join('');
   return labels ? carousel(articles, labels) : `<div class="experience-cards reveal">${articles}</div>`;
 }
 
 function carousel(articles, [label,previous,next], className = '') {
   return `<div class="card-belt" data-card-belt role="region" aria-label="${label}">
-    <div class="experience-cards ${className}" data-belt-track>${articles}</div>
+    <div class="belt-viewport" data-belt-viewport>
+      <div class="experience-cards ${className}" data-belt-track>${articles}</div>
+    </div>
     <div class="belt-controls" hidden>
       <button type="button" data-belt-step="-1" aria-label="${previous}">‹</button>
       <output aria-live="polite" data-belt-progress></output>

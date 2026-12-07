@@ -1,174 +1,240 @@
-export function mountCardBelt(root, motion, sound) {
-  const track = root.querySelector('[data-belt-track]');
-  const originals = [...track.children];
-  const count = originals.length;
-  const progress = root.querySelector('[data-belt-progress]');
-  const offset = 2;
-  let current = 0;
-  let pending = false;
-  let timer;
-  let drag;
-  let width = 0;
+// Perspective, circular distance and drag projection adapted from Katri's BeautyBelt.
+const clamp = (min,max,value) => Math.min(max,Math.max(min,value));
+const wrap = (value,count) => ((value % count) + count) % count;
 
-  function clone(card) {
-    const copy = card.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true');
-    copy.inert = true;
-    copy.removeAttribute('id');
-    for (const element of copy.querySelectorAll('[id]')) element.removeAttribute('id');
-    return copy;
+// Katri's detent rule: report the integer center crossed in the direction of travel.
+function crossedDetent(previous, next) {
+  if (next > previous) {
+    const center = Math.floor(next);
+    if (center > previous) return center;
+  } else if (next < previous) {
+    const center = Math.ceil(next);
+    if (center < previous) return center;
   }
+}
 
-  track.prepend(...originals.slice(-offset).map(clone));
-  track.append(...originals.slice(0,offset).map(clone));
+export function mountCardBelt(root, motion, sound) {
+  const viewport = root.querySelector('[data-belt-viewport]');
+  const track = root.querySelector('[data-belt-track]');
   const cards = [...track.children];
+  const progress = root.querySelector('[data-belt-progress]');
+  const count = cards.length;
+  const distance = value => wrap(value + count / 2,count) - count / 2;
+  let position = 0;
+  let step = 1;
+  let centered = 0;
+  let nearest = 0;
+  let destination;
+  let frame = 0;
+  let gesture;
+  let suppressClick = false;
+
   root.dataset.beltReady = '';
-  track.tabIndex = 0;
+  viewport.tabIndex = 0;
+  progress.textContent = `1 / ${count}`;
   root.querySelector('.belt-controls').hidden = false;
 
-  const position = card => card.offsetLeft + (card.offsetWidth - track.clientWidth) / 2;
-  const originalIndex = index => (index - offset + count) % count;
-
-  function nearest(left = track.scrollLeft) {
-    let best = 0;
-    for (let i = 1; i < cards.length; i++) {
-      if (Math.abs(position(cards[i]) - left) < Math.abs(position(cards[best]) - left)) best = i;
+  function render(value, audible = false) {
+    const previous = position;
+    position = value;
+    const current = wrap(Math.round(value),count);
+    for (const [index,card] of cards.entries()) {
+      const offset = distance(index-value);
+      const depth = Math.abs(offset);
+      const reduced = motion.matches;
+      const y = reduced ? 0 : Math.min(depth * depth * 10,73);
+      const z = reduced ? 0 : -Math.min(depth * 125,375);
+      const bend = reduced ? 0 : -offset * 24;
+      const tilt = reduced ? 0 : offset * 2.1;
+      const scale = reduced ? 1 : 1 - Math.min(depth * .065,.2);
+      card.style.transform = `translate3d(${offset * step}px,${y}px,${z}px) rotateY(${bend}deg) rotateZ(${tilt}deg) scale(${scale})`;
+      card.style.opacity = String(clamp(0,1,1.64-depth*.52));
+      card.style.visibility = depth > 2.65 ? 'hidden' : 'visible';
+      card.style.zIndex = String(1000 - Math.round(depth*100));
+      card.classList.toggle('is-current',index === current);
+      card.toggleAttribute('data-belt-side',index !== current);
+      if (index === current) card.setAttribute('aria-current','true');
+      else card.removeAttribute('aria-current');
+      const disclosure = card.querySelector('summary');
+      if (disclosure) disclosure.tabIndex = index === current ? 0 : -1;
     }
-    return best;
-  }
-
-  function display(index) {
-    for (let i = 0; i < cards.length; i++) {
-      cards[i].classList.toggle('is-current',i === index);
+    if (current !== nearest) {
+      nearest = current;
+      centered = undefined;
+      progress.textContent = `${current+1} / ${count}`;
     }
-    const next = originalIndex(index);
-    for (let i = 0; i < count; i++) {
-      if (i === next) originals[i].setAttribute('aria-current','true');
-      else originals[i].removeAttribute('aria-current');
-    }
-    progress.textContent = `${next + 1} / ${count}`;
-  }
-
-  function settle() {
-    if (drag) return;
-    clearTimeout(timer);
-    const index = nearest();
-    const next = originalIndex(index);
-    const changed = next !== current;
-    const notify = pending && changed;
-    current = next;
-    pending = false;
-    if (index !== next + offset) {
-      track.scrollLeft = position(originals[next]);
-    }
-    display(next + offset);
-    if (notify) sound.selection();
-  }
-
-  function move(index) {
-    const target = Math.max(0,Math.min(cards.length - 1,index));
-    pending = true;
-    track.scrollTo({left:position(cards[target]),behavior:motion.matches ? 'instant' : 'smooth'});
-    if (motion.matches) settle();
-    else {
-      clearTimeout(timer);
-      timer = setTimeout(settle,150);
+    const center = crossedDetent(previous,value);
+    if (center !== undefined && center !== centered) {
+      centered = center;
+      if (audible) sound.selection();
     }
   }
 
-  function reset() {
-    const nextWidth = track.clientWidth;
-    if (nextWidth === width) return;
-    width = nextWidth;
-    pending = false;
-    track.scrollLeft = position(originals[current]);
-    display(current + offset);
+  function finish(target,audible) {
+    render(target,audible);
+    destination = undefined;
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    destination = undefined;
+  }
+
+  function snap(target,audible,immediate = false) {
+    stop();
+    const from = position;
+    if (immediate || motion.matches || Math.abs(target-from)<.001) {
+      finish(target,audible);
+      return;
+    }
+    destination = target;
+    const start = performance.now();
+    const duration = clamp(.28,.85,.36 + Math.abs(target-from)*.18)*1000;
+    const animate = now => {
+      const t = clamp(0,1,(now-start)/duration);
+      if (t === 1) {
+        frame = 0;
+        finish(target,audible);
+      } else {
+        render(from + (target-from)*(1-(1-t)**4),audible);
+        frame = requestAnimationFrame(animate);
+      }
+    };
+    frame = requestAnimationFrame(animate);
+  }
+
+  function measure() {
+    const width = viewport.clientWidth;
+    if (!width) return;
+    step = Math.min(width*(width<800?.59:.29),420);
+    track.style.height = `${Math.max(...cards.map(card=>card.offsetHeight))+85}px`;
+    render(position);
+  }
+
+  function navigate(key) {
+    const base = Math.round(destination ?? position);
+    if (key === 'Home' || key === 'End') {
+      const index = key === 'Home' ? 0 : count-1;
+      snap(Math.round(position+distance(index-position)),true);
+    } else {
+      snap(base+(key==='ArrowRight'?1:-1),true);
+    }
   }
 
   root.addEventListener('click', event => {
-    const button = event.target.closest('[data-belt-step]');
-    if (!button) return;
-    if (event.isTrusted) sound.prime();
-    move(nearest() + Number(button.dataset.beltStep));
+    const command = event.target.closest('[data-belt-step]');
+    if (command) {
+      if (event.isTrusted) sound.prime();
+      navigate(command.dataset.beltStep === '1' ? 'ArrowRight' : 'ArrowLeft');
+      return;
+    }
+    const index = cards.indexOf(event.target.closest('article[data-belt-side]'));
+    if (index !== -1) {
+      if (event.isTrusted) sound.prime();
+      snap(Math.round(position+distance(index-position)),true,true);
+    }
   });
   root.addEventListener('keydown', event => {
-    const index = nearest();
-    const target = {ArrowLeft:index-1,ArrowRight:index+1,Home:offset,End:count+offset-1}[event.key];
-    if (!Number.isInteger(target) || event.altKey || event.ctrlKey || event.metaKey) return;
-    event.preventDefault();
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.isTrusted) sound.prime();
-    move(target);
+    event.preventDefault();
+    navigate(event.key);
   });
 
-  track.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.target.closest('a,button,summary,input,select,textarea')) return;
-    if (event.pointerType !== 'mouse') {
-      pending = true;
-      return;
-    }
-    if (event.button !== 0) return;
-    if (event.isTrusted) sound.prime();
-    clearTimeout(timer);
-    drag = {id:event.pointerId,x:event.clientX,left:track.scrollLeft,last:event.clientX,time:event.timeStamp,speed:0,moved:false};
+  viewport.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    if (event.isTrusted && event.pointerType === 'mouse') sound.prime();
+    suppressClick = false;
+    gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,samples:[{x:event.clientX,time:performance.now()}]};
   });
-  track.addEventListener('pointermove', event => {
+  viewport.addEventListener('pointermove', event => {
+    const drag = gesture;
     if (drag?.id !== event.pointerId) return;
-    const distance = event.clientX - drag.x;
-    if (!drag.moved && Math.abs(distance) < 6) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      track.classList.add('is-dragging');
-      track.setPointerCapture(event.pointerId);
+    const x = event.clientX-drag.x;
+    const y = event.clientY-drag.y;
+    if (!drag.dragging) {
+      if (Math.abs(y)>8 && Math.abs(y)>Math.abs(x)) {
+        gesture = undefined;
+        suppressClick = true;
+        return;
+      }
+      if (Math.abs(x)<8 || Math.abs(x)<=Math.abs(y)) return;
+      stop();
+      drag.start = position;
+      drag.dragging = true;
+      suppressClick = true;
+      viewport.classList.add('is-dragging');
+      viewport.setPointerCapture(event.pointerId);
     }
-    track.scrollLeft = drag.left - distance;
-    drag.speed = (drag.last - event.clientX) / Math.max(12,event.timeStamp - drag.time);
-    drag.last = event.clientX;
-    drag.time = event.timeStamp;
+    const time = performance.now();
+    drag.samples = drag.samples.filter(sample=>time-sample.time<=160);
+    drag.samples.push({x:event.clientX,time});
+    render(drag.start-x/step,true);
   });
+
   function release(event) {
-    if (event.pointerType !== 'mouse') {
-      if (event.isPrimary && pending && event.isTrusted) sound.prime();
-      return;
-    }
+    const drag = gesture;
     if (drag?.id !== event.pointerId) return;
-    const {moved,time,speed} = drag;
-    drag = undefined;
-    track.classList.remove('is-dragging');
-    if (moved) {
-      const momentum = !motion.matches && event.timeStamp - time < 85
-        ? Math.max(-track.clientWidth, Math.min(track.clientWidth,speed * 145)) : 0;
-      move(nearest(track.scrollLeft + momentum));
-    } else settle();
+    gesture = undefined;
+    if (!drag.dragging) return;
+    viewport.classList.remove('is-dragging');
+    if (event.isTrusted && event.type === 'pointerup') sound.prime();
+    const latest = drag.samples.at(-1);
+    const first = drag.samples.find(sample=>latest.time-sample.time<=105);
+    const elapsed = latest.time-first.time;
+    const velocity = motion.matches || event.type !== 'pointerup' || elapsed<12 || performance.now()-latest.time>130
+      ? 0 : clamp(-2,2,(first.x-latest.x)/(elapsed*step)*185);
+    snap(Math.round(position+velocity),event.type==='pointerup');
   }
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) track.addEventListener(type,release);
-  track.addEventListener('pointerleave', event => {
-    if (drag && !drag.moved) release(event);
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) viewport.addEventListener(event,release);
+  viewport.addEventListener('pointerleave',event => {
+    if (event.pointerType==='mouse' && !gesture?.dragging) gesture=undefined;
   });
-  track.addEventListener('touchend',event => {
-    if (event.isTrusted && pending) sound.prime();
-  },{passive:true});
-  track.addEventListener('dragstart',event => event.preventDefault());
-  track.addEventListener('scroll', () => {
-    clearTimeout(timer);
-    if (!drag) timer = setTimeout(settle,145);
-  }, {passive:true});
-  track.addEventListener('scrollend',settle);
-  track.addEventListener('focusin',event => {
-    const index = originals.indexOf(event.target.closest('article'));
-    if (index !== -1 && index !== current) {
-      track.scrollLeft = position(originals[index]);
-      settle();
+  viewport.addEventListener('click',event => {
+    if (event.detail && suppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = false;
     }
+  },true);
+  viewport.addEventListener('dragstart',event=>event.preventDefault());
+
+  motion.addEventListener('change',() => {
+    const target = Math.round(destination ?? position);
+    stop();
+    finish(target,false);
   });
-  for (const [index, card] of originals.entries()) {
-    const disclosure = card.querySelector('details');
-    if (!disclosure) continue;
-    disclosure.addEventListener('toggle',() => {
-      cards.forEach((copy, copyIndex) => {
-        if (copy !== card && originalIndex(copyIndex) === index) copy.querySelector('details').open = disclosure.open;
-      });
-    });
+  // Like Beauty Belt, add scroll travel as a delta without restoring a stale drag position.
+  const scrollMotion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 520px)');
+  const scrollProgress = () => {
+    const {top,height} = root.getBoundingClientRect();
+    return clamp(0,1,(innerHeight-top)/(innerHeight+height));
+  };
+  let previousScroll = scrollProgress();
+  let measureScroll;
+  function resetScroll() {
+    previousScroll = scrollProgress();
   }
-  reset();
-  new ResizeObserver(reset).observe(track);
+  addEventListener('resize',resetScroll,{passive:true});
+  addEventListener('scroll',() => {
+    if (measureScroll) return;
+    measureScroll = requestAnimationFrame(() => {
+      measureScroll = 0;
+      const next = scrollProgress();
+      const delta = (next-previousScroll)*1.2;
+      previousScroll = next;
+      if (!scrollMotion.matches || !delta || gesture || destination !== undefined ||
+        viewport.contains(document.activeElement)) return;
+      render(position+delta,true);
+    });
+  },{passive:true});
+  const resize = new ResizeObserver(() => {
+    measure();
+    resetScroll();
+  });
+  resize.observe(root);
+  for (const card of cards) resize.observe(card);
+  measure();
+  finish(0,false);
 }

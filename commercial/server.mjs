@@ -23,6 +23,7 @@ const files = {
   '/commercial/older-adults.webp': 'image/webp',
   '/images/lived-home.jpg': 'image/jpeg',
   '/images/maintenance-detail.jpg': 'image/jpeg',
+  '/images/property-service.jpg': 'image/jpeg',
   '/commercial/globe.svg': 'image/svg+xml',
   '/commercial/enunpunto-demo-home.webp': 'image/webp',
   '/commercial/enunpunto-demo-residence.webp': 'image/webp',

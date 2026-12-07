@@ -42,12 +42,13 @@ void main() {
   vec2 xy = position / 0.82;
   float radius = length(xy);
   if (radius > 1.0) {
-    float halo = 0.37 * exp(-24.0 * (radius - 1.0));
-    gl_FragColor = vec4(0.22, 0.63, 0.94, halo);
+    float halo = 0.47 * exp(-15.0 * (radius - 1.0))
+      * (1.0 - smoothstep(1.08, 1.20, radius));
+    gl_FragColor = vec4(vec3(0.52, 0.83, 1.0) * halo, halo);
     return;
   }
 
-  vec3 normal = vec3(xy, sqrt(1.0 - dot(xy, xy)));
+  vec3 normal = vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy))));
   float cp = cos(rotation.y), sp = sin(rotation.y);
   vec3 tilted = vec3(normal.x, normal.y * cp + normal.z * sp, normal.z * cp - normal.y * sp);
   float cy = cos(rotation.x), sy = sin(rotation.x);
@@ -71,7 +72,8 @@ void main() {
   float nodes = beacon(point,a,0.0) + beacon(point,b,0.22) + beacon(point,c,0.53) + beacon(point,d,0.79);
   color += (traffic + nodes) * vec3(0.36, 0.73, 0.83);
   color += pow(radius, 9.0) * vec3(0.09, 0.30, 0.42);
-  gl_FragColor = vec4(color, 1.0 - smoothstep(0.993, 1.0, radius) * 0.48);
+  float alpha = 1.0 - smoothstep(0.993, 1.0, radius) * 0.53;
+  gl_FragColor = vec4(color * alpha, alpha);
 }`;
 
 function createProgram(gl) {
@@ -145,7 +147,7 @@ export function mountGlobe(container, motion) {
 
   function initialize() {
     started = true;
-    gl = canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+    gl = canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'low-power'});
     if (!gl) return;
     const program = createProgram(gl);
     if (!program) return;

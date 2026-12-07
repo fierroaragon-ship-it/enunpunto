@@ -2,7 +2,8 @@
 :root{color-scheme:light;--navy:#071323;--navy2:#0c2038;--text:#102338;--muted:#425870;--cyan:#93ecff;--blue:#1462ac;--line:#d8e4ed;--paper:#f4f8fb;--white:#f5fbff;font-family:Manrope,system-ui,sans-serif;background:var(--paper);color:var(--text)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
+html{scroll-behavior:smooth;scroll-padding-top:92px;overflow-x:hidden;overscroll-behavior:none}
+@supports(overflow:clip){html{overflow-x:clip}}
 body{min-width:0}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit}
@@ -27,6 +28,7 @@ h2+p,h3+p{margin-top:.9rem}
 .curtain{display:none}
 html[data-page=home] .curtain:not(.intro-reset),.curtain.is-replaying{
   position:fixed;inset:0;z-index:25;display:flex;justify-content:center;align-items:center;pointer-events:none;
+  overflow:hidden;
   animation:intro-hide 3.8s linear both;
 }
 .intro-panel{position:absolute;inset:0 50% 0 0;background:linear-gradient(106deg,#06101e,#102e4c);animation:intro-open-left 3.8s cubic-bezier(.55,.06,.25,.99) both}
@@ -296,8 +298,8 @@ html[data-page=home] :is(.editorial-pair,.process-band .section){padding-block:c
 .process-icon svg{width:25px;height:25px}
 .process li[data-step-active] .process-icon{background:#1765a3;color:#f1fcff}
 .globe-object{width:min(100%,460px);margin:1.25rem auto 0;text-align:center}
-.globe-object .globe{margin:0}
-.globe-object canvas{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:pan-y;cursor:grab}
+.globe-object .globe{margin:0 auto;filter:drop-shadow(0 8px 21px #a4eaff52)}
+.globe-object canvas{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:pan-y pinch-zoom;cursor:grab}
 .globe-object canvas:active{cursor:grabbing}
 .globe-object figcaption{font-size:.84rem;color:#bed8eb;margin-top:.4rem}
 @media(min-width:760px){
@@ -400,53 +402,56 @@ html[data-page=home] :is(.editorial-pair,.process-band .section){padding-block:c
 .contact-strip-service .wrap{justify-content:center}
 .contact-strip-service .button{max-width:100%;overflow-wrap:break-word}
 
-/* Shared depth for commercial cards and localized information belts. */
-:is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article){
-  border-radius:12px;
-  box-shadow:0 5px 12px #216ca733,0 12px 28px #124e8326;
+/* Commercial card depth, including demos and service panels. */
+:is(.solution-card,.detail-grid>article,.experience-cards>article,.demo-item,.map-frame,.network-diagram,.enterprise-network,.scene-console,.night-console,.contact-panel form){
+  box-shadow:0 0 0 1px #419fdf38,0 8px 18px #237aba52,0 19px 36px #105e9b4d;
   transition:border-color .25s,box-shadow .27s,transform .27s;
 }
-:is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):is(:active,:focus-within,.is-current){
-  border-color:#72b9e6;
-  box-shadow:0 0 0 1px #78c3ee77,0 10px 24px #12599042;
+:is(.solution-card,.detail-grid>article,.experience-cards>article,.demo-item,.map-frame,.network-diagram,.enterprise-network,.scene-console,.night-console,.contact-panel form):is(:active,:focus-within,.is-current){
+  border-color:#72c9fb;
+  box-shadow:0 0 0 1px #85d3ffb8,0 0 20px #38aaff5c,0 14px 30px #146db378;
 }
 @media(hover:hover){
-  :is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):hover{
-    border-color:#74b9e3;
-    box-shadow:0 0 0 1px #78c3ee69,0 13px 27px #12599044;
-    transform:translateY(-4px);
+  :is(.solution-card,.detail-grid>article,.experience-cards>article,.demo-item,.map-frame,.network-diagram,.enterprise-network,.scene-console,.night-console,.contact-panel form):hover{
+    border-color:#72c9fb;
+    box-shadow:0 0 0 1px #85d3ffb8,0 0 20px #38aaff5c,0 14px 30px #146db378;
   }
 }
 .card-belt{min-width:0;container-type:inline-size}
-.card-belt[data-belt-ready] [data-belt-track]{
-  --belt-width:min(84cqw,40rem);
-  --belt-inset:max(0px,calc((100cqw - var(--belt-width))/2));
+/* The Beauty Belt clips its viewport and preserves perspective on the inner track. */
+.card-belt[data-belt-ready] .belt-viewport{
+  display:flow-root;
   position:relative;
-  display:flex;
-  align-items:stretch;
-  justify-content:flex-start;
-  flex-wrap:nowrap;
-  gap:clamp(10px,2cqw,22px);
-  max-width:100%;
-  padding:12px var(--belt-inset) 32px;
-  overflow-x:auto;
-  overscroll-behavior-inline:contain;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:none;
+  overflow:hidden;
+  overflow:clip;
+  perspective:1100px;
+  touch-action:pan-y pinch-zoom;
   cursor:grab;
+  user-select:none;
+  overflow-anchor:none;
 }
-.card-belt[data-belt-ready] [data-belt-track]::-webkit-scrollbar{display:none}
-.card-belt[data-belt-ready] [data-belt-track].is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.card-belt[data-belt-ready] [data-belt-track]{
+  --belt-width:clamp(250px,46cqw,570px);
+  position:relative;
+  display:block;
+  width:100%;
+  padding:0;
+  transform-style:preserve-3d;
+}
+.belt-viewport.is-dragging{cursor:grabbing}
 .card-belt[data-belt-ready] [data-belt-track]>article{
-  flex:0 0 var(--belt-width);
-  align-self:stretch;
-  scroll-snap-align:center;
-  opacity:.77;
-  transform:scale(.965);
-  transition:transform .28s,opacity .28s,border-color .25s,box-shadow .27s;
+  position:absolute;
+  top:14px;
+  left:calc((100% - var(--belt-width))/2);
+  width:var(--belt-width);
+  transition:border-color .25s,box-shadow .27s;
 }
-.card-belt[data-belt-ready] [data-belt-track]>article:is(.is-current,:focus-within){opacity:1;transform:none}
-.card-belt[data-belt-ready] .technical-art{max-height:11rem}
+.card-belt[data-belt-ready] article[data-belt-side] summary{pointer-events:none}
+@media(max-width:799px){
+  .card-belt[data-belt-ready] [data-belt-track]{--belt-width:clamp(min(225px,90cqw),76cqw,410px)}
+}
+.card-belt .technical-art,.belt-photo{max-height:11rem}
+.belt-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:1rem}
 .belt-controls{display:flex;align-items:center;justify-content:center;gap:.85rem}
 .belt-controls button{
   display:grid;place-items:center;width:44px;height:44px;
@@ -456,6 +461,5 @@ html[data-page=home] :is(.editorial-pair,.process-band .section){padding-block:c
 .belt-controls button:is(:hover,:active){background:#ccecff;border-color:#639fc6}
 .belt-controls output{min-width:4em;text-align:center;color:#365976;font-weight:720;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){
-  :is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):hover,
-  .card-belt[data-belt-ready] [data-belt-track]>article{transform:none}
+  :is(.solution-grid,.detail-grid,.experience-cards)>:is(a,article):hover{transform:none}
 }
