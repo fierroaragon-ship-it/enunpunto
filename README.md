@@ -88,3 +88,26 @@ siete páginas de soluciones. Por ejemplo, `/soluciones/ingenieria-wifi`,
 El selector de idiomas abre la página equivalente. Las capturas de Home,
 Residence y Central muestran los demos locales con datos simulados. El mapa
 del globo usa datos de costas de Natural Earth.
+
+### Cloudflare Pages
+
+El sitio comercial completo se publica como archivos estáticos. Next.js
+exporta las páginas anteriores y el mismo renderizador comercial genera
+las cuatro versiones de cada página actual. El formulario sigue preparando
+la consulta en el navegador. Para habilitar la opción de correo, proporciona
+`CONTACT_EMAIL` en el entorno de compilación con el destinatario autorizado.
+
+Con Node.js 22.18 o superior, ejecuta desde P15:
+
+```sh
+ENUNPUNTO_SITE_ORIGIN=https://enunpunto.pages.dev node scripts/cloudflare-export.mjs
+wrangler pages deploy out --project-name enunpunto --branch main --commit-hash "$(git rev-parse HEAD)"
+```
+
+La exportación usa el origen de Pages en canónicas, alternantes, sitemap y
+robots. Las rutas anteriores redirigen al contenido vigente. Vercel conserva
+la web de respaldo con `X-Robots-Tag: noindex, follow`.
+
+En Cloudflare Pages, habilita el beacon de ENUNPUNTO en **Metrics > Web
+Analytics** y vuelve a desplegar. La integración de Pages inserta el beacon
+sin agregarlo al repositorio.
