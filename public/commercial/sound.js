@@ -20,14 +20,15 @@ export function bindSound(motion) {
   const mark = curtain.querySelector('.intro-mark');
   const replay = document.querySelector('[data-intro-replay]');
   const Context = window.AudioContext || window.webkitAudioContext;
-  let enabled = false;
+  const home = document.documentElement.dataset.page === 'home';
+  let enabled = true;
   let audio;
   let output;
   let openingOutput;
   let recording;
   let decoding;
   let scheduledIntro;
-  let resuming;
+  let gestureResume;
   let detent;
   let playingDetent;
   const introTracks = new Set();
@@ -35,7 +36,7 @@ export function bindSound(motion) {
   let navigating = false;
 
   try {
-    enabled = localStorage.getItem(preferenceKey) === 'on';
+    enabled = localStorage.getItem(preferenceKey) !== 'off';
   } catch {
     // The preference still works in memory.
   }
@@ -64,19 +65,27 @@ export function bindSound(motion) {
     },() => null);
   }
 
-  async function unlock(replay = false) {
-    if (!(replay ? Context : available())) return false;
+  async function unlock() {
+    if (!available()) return false;
     try {
       initialize();
-      if (audio.state !== 'running' && replay) await audio.resume();
-      else if (audio.state !== 'running') {
-        resuming ??= audio.resume().catch(() => {}).finally(() => { resuming = undefined; });
-        await resuming;
-      }
-      return (replay || available()) && audio.state === 'running';
+      if (audio.state !== 'running') await audio.resume();
+      return available() && audio.state === 'running';
     } catch {
       return false;
     }
+  }
+
+  function tryInitialOpening() {
+    if (home && !curtain.classList.contains('is-replaying')) openingSound();
+  }
+
+  function prime() {
+    // Ask again inside the gesture even when the autoplay request is still pending.
+    gestureResume = unlock();
+    void gestureResume.then(allowed => {
+      if (allowed) tryInitialOpening();
+    });
   }
 
   function play(buffer, when) {
@@ -121,7 +130,7 @@ export function bindSound(motion) {
 
   function openingSound(replayStart) {
     const replay = replayStart !== undefined;
-    if (motion.matches || (!replay && !available()) || audio?.state !== 'running' || document.hidden) return false;
+    if (!available() || audio?.state !== 'running' || document.hidden) return false;
     const clock = mark.getAnimations?.().find(animation => animation.animationName === 'intro-clock');
     if (!replay && (!clock || clock === scheduledIntro || clock.playState === 'finished')) return false;
     const elapsed = (clock?.currentTime ?? (replay ? performance.now()-replayStart : 0)) / 1000;
@@ -165,8 +174,12 @@ export function bindSound(motion) {
     return buffer;
   }
 
-  function selection() {
-    if (!available() || audio?.state !== 'running') return;
+  async function selection() {
+    if (!available()) return;
+    if (audio?.state !== 'running') {
+      const selected = performance.now();
+      if (!await gestureResume || performance.now() - selected > 78 || !available() || audio?.state !== 'running') return;
+    }
     stopDetent();
     const source = audio.createBufferSource();
     source.buffer = detent;
@@ -189,13 +202,16 @@ export function bindSound(motion) {
       // The preference remains available for this page.
     }
     updateMute();
-    if (enabled) void interactionClick();
+    if (enabled) {
+      prime();
+      void interactionClick();
+    }
   });
 
   replay.addEventListener('click', event => {
     if (!event.isTrusted || motion.matches || curtain.classList.contains('is-replaying')) return;
     // Resume only on the trusted click. The first cue leaves time for Safari to resume.
-    const authorization = unlock(true);
+    const authorization = unlock();
     curtain.classList.add('intro-reset');
     void curtain.offsetWidth;
     curtain.classList.remove('intro-reset');
@@ -220,25 +236,24 @@ export function bindSound(motion) {
     if (motion.matches) endReplay();
   });
 
-  if (Context && !motion.matches) {
-    try {
-      initialize();
-      if (document.documentElement.dataset.page === 'home') openingSound();
-    } catch {
-      // A trusted interaction can still initialize audio on browsers that require it.
-    }
+  mark.addEventListener('animationstart', event => {
+    if (event.target === mark && event.animationName === 'intro-clock') tryInitialOpening();
+  });
+  if (available()) {
+    void unlock().then(allowed => {
+      if (allowed) tryInitialOpening();
+    });
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelOpening(); });
 
   function primeFromGesture(event) {
-    if (!event.isTrusted || navigator.userActivation?.isActive === false ||
-      (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return;
+    if (!event.isTrusted || (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return;
     if (event.target.closest?.('[data-intro-replay], .sound')) return;
-    void unlock();
+    if (audio?.state !== 'running') prime();
   }
 
-  for (const type of ['pointerdown','pointerup','touchend','keydown']) {
+  for (const type of ['pointerdown','pointerup','touchend','keydown','click']) {
     document.addEventListener(type,primeFromGesture,{capture:true,passive:true});
   }
 
@@ -260,5 +275,5 @@ export function bindSound(motion) {
   });
   addEventListener('pageshow', () => { navigating = false; });
 
-  return { prime: () => { void unlock(); }, selection };
+  return { prime, selection };
 }
