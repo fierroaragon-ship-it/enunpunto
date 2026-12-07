@@ -187,8 +187,9 @@ function engineering(lang,e,t) {
   function buttons(names, attribute, selected, label) {
     return `<div class="switcher" role="group" aria-label="${label}">${names.map((name,i) => `<button type="button" data-${attribute}="${i}" aria-pressed="${i===selected}">${name}</button>`).join('')}</div>`;
   }
+  const heading = e.titles[1].replace(/Wi-Fi|WLAN/,'<span class="heading-accent">$&</span>');
   return `<section class="rf-section"><div class="wrap section rf-grid">
-    <div class="rf-copy">${breadcrumb(lang,e,1)}<h1>${e.titles[1]}</h1><p class="lead">${t.rf}</p>
+    <div class="rf-copy">${breadcrumb(lang,e,1)}<h1>${heading}</h1><p class="lead">${t.rf}</p>
     ${buttons(t.views,'view',0,e.titles[1])}
     ${t.rfNotes.map((note,i)=>`<p data-note="${i}" ${i ? 'hidden' : ''}>${note}</p>`).join('')}
     </div>
