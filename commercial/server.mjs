@@ -31,6 +31,8 @@ const files = {
   '/commercial/enunpunto-demo-central.webp': 'image/webp',
   '/brand/enunpunto-symbol-clean.png': 'image/png',
   '/fonts/manrope/manrope-latin.woff2': 'font/woff2',
+  ...Object.fromEntries(['oswald','poiret-one'].flatMap(family =>
+    ['latin','latin-ext','cyrillic'].map(subset => [`/fonts/${family}/${subset}.woff2`,'font/woff2']))),
   '/images/modern-home.jpg': 'image/jpeg',
   '/images/editorial-home.jpg': 'image/jpeg',
   '/images/discreet-technology.jpg': 'image/jpeg',

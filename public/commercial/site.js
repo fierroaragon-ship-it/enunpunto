@@ -61,9 +61,9 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
 const form = document.querySelector('#inquiry');
 if (form) {
   const project = new URLSearchParams(location.search).get('project');
-  if (project !== null && /^[0-9]$/.test(project) && Number(project) < form.elements.project.options.length) {
-    form.elements.project.selectedIndex = Number(project);
-  }
+  const topic = project === '0' ? '1' : project;
+  const option = Array.from(form.elements.project.options).find(option => option.dataset.topic === topic);
+  if (option) option.selected = true;
 
   const download = form.querySelector('[data-download]');
   const email = form.querySelector('[data-email]');

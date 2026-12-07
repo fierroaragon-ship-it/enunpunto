@@ -4,7 +4,7 @@ export const editorial = {
   es: {
     privacy: 'La consulta se prepara en tu navegador. Solo se comparte si tú la envías desde tu aplicación de correo.',
     slugs: ['servicios','ingenieria-wifi','automatizacion','cuidado-residencial','empresas','ecosistema','contacto'],
-    titles: ['Servicios','Ingeniería Wi-Fi','Automatización','Cuidado residencial','Empresas','Ecosistema','Contacto'],
+    titles: ['Servicios','Ingeniería de redes y Wi-Fi','Automatización','Cuidado residencial','Empresas','Ecosistema','Contacto'],
     intro: 'Ingeniería de redes, integración y soporte',
     headline: ['Todo empieza con', 'una red sólida.'],
     lead: 'Diseñamos la infraestructura que conecta tu casa o empresa. Sobre esa base integramos los sistemas y cuidamos su operación.',
@@ -32,7 +32,7 @@ export const editorial = {
   en: {
     privacy: 'Your inquiry is prepared in your browser. It is shared only if you send it from your email app.',
     slugs: ['services','wifi-engineering','automation','residential-care','business','ecosystem','contact'],
-    titles: ['Services','Wi-Fi engineering','Automation','Residential care','Business','Ecosystem','Contact'],
+    titles: ['Services','Network and Wi-Fi engineering','Automation','Residential care','Business','Ecosystem','Contact'],
     intro: 'Network engineering, integration and support',
     headline: ['It all starts with', 'a strong network.'],
     lead: 'We design the infrastructure that connects your home or business, then integrate your systems and keep them running.',
@@ -52,7 +52,7 @@ export const editorial = {
   de: {
     privacy: 'Die Anfrage wird im Browser vorbereitet. Sie wird erst weitergegeben, wenn Sie sie in Ihrem E-Mail-Programm versenden.',
     slugs: ['leistungen','wlan-planung','automation','gebaeudebetreuung','unternehmen','systeme','kontakt'],
-    titles: ['Leistungen','WLAN-Planung','Automation','Gebäudebetreuung','Unternehmen','Systeme','Kontakt'],
+    titles: ['Leistungen','Netzwerk- und WLAN-Planung','Automation','Gebäudebetreuung','Unternehmen','Systeme','Kontakt'],
     intro: 'Netzwerkplanung, Integration und Support',
     headline: ['Alles beginnt mit', 'einem stabilen Netz.'],
     lead: 'Wir planen die Infrastruktur für Ihr Zuhause oder Unternehmen, verbinden Ihre Systeme und betreuen ihren Betrieb.',
@@ -72,7 +72,7 @@ export const editorial = {
   ru: {
     privacy: 'Запрос готовится в браузере и передаётся только тогда, когда вы отправляете его из почтового приложения.',
     slugs: ['uslugi','proektirovanie-wifi','avtomatizatsiya','obsluzhivanie-doma','biznes','sistemy','kontakty'],
-    titles: ['Услуги','Проектирование Wi-Fi','Автоматизация','Обслуживание дома','Бизнес','Системы','Контакты'],
+    titles: ['Услуги','Проектирование сетей и Wi-Fi','Автоматизация','Обслуживание дома','Бизнес','Системы','Контакты'],
     intro: 'Проектирование сетей, интеграция и поддержка',
     headline: ['Всё начинается', 'с надёжной сети.'],
     lead: 'Проектируем инфраструктуру для дома и бизнеса, объединяем системы и поддерживаем их работу.',
