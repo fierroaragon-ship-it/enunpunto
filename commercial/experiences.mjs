@@ -142,7 +142,7 @@ export function seniorExperience(r, incident) {
 export function careExperience(r) {
   const [title,...items] = r.care;
   const frequency = items.pop();
-  return `<section class="wrap section editorial-pair reveal"><img src="/images/maintenance-detail.jpg" alt="" loading="lazy"><div>
+  return `<section id="maintenance-support" class="wrap section editorial-pair reveal"><img src="/images/maintenance-detail.jpg" alt="" loading="lazy"><div>
     <h3>${title}</h3><ul class="capability-list">${items.map(item=>`<li>${item}</li>`).join('')}</ul>
     <p>${frequency}</p>
     </div></section>`;

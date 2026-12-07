@@ -27,14 +27,17 @@ for (const button of controls) {
   });
 }
 
-const menus = [...document.querySelectorAll('.tools details')];
+const menus = [...document.querySelectorAll('.masthead details')];
 for (const menu of menus) {
   menu.addEventListener('toggle', () => {
     if (!menu.open) return;
-    for (const other of menus) if (other !== menu) other.open = false;
+    for (const other of menus) {
+      if (other !== menu && !other.contains(menu) && !menu.contains(other)) other.open = false;
+    }
   });
   menu.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
+    event.stopPropagation();
     menu.open = false;
     menu.querySelector('summary').focus();
   });
