@@ -6,6 +6,7 @@ import { sceneCopy } from './scene-copy.mjs';
 import { refinement } from './refinement-copy.mjs';
 import { automationExperience, seniorExperience, careExperience, businessExperience, rfDetails } from './experiences.mjs';
 import { map, symbol } from './visuals.mjs';
+import { technologyBelts } from './technology-belts.mjs';
 
 const photos = {
   home: 'modern-home',
@@ -118,6 +119,7 @@ function home(lang, e, t, catalog) {
     </section>
     <section class="process-band"><div class="wrap section"><h2 class="reveal">${e.labels.process}</h2><ol class="process reveal" data-process>
     ${t.process.map(([name,text],index) => `<li><span class="process-icon" aria-hidden="true">${processIcons[index]}</span><h3>${name}</h3><p>${text}</p></li>`).join('')}</ol></div></section>
+    ${technologyBelts(lang)}
     <section class="wrap section editorial-pair reveal">
       <div><h2>${e.titles[5]}</h2><p>${e.summaries[5]}</p>
       <ul class="capability-list">${e.details[5].map(([name]) => `<li>ENUNPUNTO ${name}</li>`).join('')}</ul>

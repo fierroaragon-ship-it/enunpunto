@@ -516,3 +516,124 @@ main .editorial-pair>div>h3{
 .infrastructure-details>.detail-grid{margin-top:1.25rem}
 .infrastructure-visual{aspect-ratio:20/9;overflow:hidden;border-radius:8px;margin-bottom:1rem}
 .infrastructure-visual :is(img,svg){width:100%;height:100%;object-fit:cover}
+
+.technology-belts {
+  padding-block: clamp(36px, 5vw, 68px);
+  background: var(--navy);
+  color: var(--white);
+  text-align: center;
+}
+.technology-belts h2 {
+  font: 400 clamp(2.25rem, 5vw, 4rem)/1.1 "Poiret One", Manrope, system-ui, sans-serif;
+  margin: 0 0 1rem;
+}
+.technology-belts p {
+  color: #b8cadc;
+  font-size: .875rem;
+  margin: 1.25rem 0 0;
+}
+.technology-belt-pause {
+  accent-color: var(--cyan);
+  vertical-align: middle;
+}
+.technology-belt-pause + label {
+  font-size: .8125rem;
+  color: #b8cadc;
+  cursor: pointer;
+}
+.technology-belt {
+  overflow: hidden;
+  margin-top: .875rem;
+}
+.technology-belt-track {
+  display: flex;
+  width: max-content;
+  animation: technology-belt-scroll 68s linear infinite;
+}
+.technology-belt + .technology-belt .technology-belt-track {
+  animation-direction: reverse;
+}
+.technology-belt-list {
+  display: flex;
+  gap: .75rem;
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: .375rem .75rem .375rem 0;
+}
+.technology-belt-item {
+  display: grid;
+  place-items: center;
+  width: clamp(7rem, 13vw, 9.75rem);
+  height: 3.875rem;
+  padding: .5rem .875rem;
+  border-radius: .625rem;
+  background: #e5edf5;
+  color: var(--navy);
+  font-size: .875rem;
+  font-weight: 700;
+  transition: background-color .25s, box-shadow .25s;
+}
+.technology-belt-item img {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  object-fit: contain;
+}
+@media (hover: hover) {
+  .technology-belt:hover .technology-belt-track {
+    animation-play-state: paused;
+  }
+  .technology-belt-item:hover {
+    background: #fff;
+    box-shadow: 0 0 .875rem #93ecff65;
+  }
+}
+@keyframes technology-belt-scroll {
+  to { transform: translateX(-50%); }
+}
+.technology-belt-pause:checked ~ .technology-belt .technology-belt-track {
+  animation: none;
+  width: 100%;
+}
+.technology-belt-pause:checked ~ .technology-belt .technology-belt-list {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-inline: 0;
+}
+.technology-belt-pause:checked ~ .technology-belt .technology-belt-list[aria-hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .technology-belt-pause,
+  .technology-belt-pause + label,
+  .technology-belt-list[aria-hidden] {
+    display: none;
+  }
+  .technology-belt-track,
+  .technology-belt-list {
+    width: 100%;
+  }
+  .technology-belt-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+.technology-belt-item-dark {
+  background: var(--navy2);
+  border: 1px solid #93ecff38;
+}
+.technology-belt-item-dark:hover {
+  background: #183755;
+}
+.technology-belt-item span {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+}
+.technology-belt-item svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}

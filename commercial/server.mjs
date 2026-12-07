@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { render } from './page.mjs';
+import { technologyLogos } from './technology-belts.mjs';
 import { careDestination, homes, pageKeys, pathForPage } from './navigation.mjs';
 import { getOrigin, getRecipient, pageHeaders } from './config.mjs';
 
@@ -13,6 +14,8 @@ const pages = new Map(locales.flatMap(lang => pageKeys.map(page => [
 const oldCareRoutes = new Map(locales.map(lang => [pathForPage(lang,'care'),careDestination(lang)]));
 const assets = new Map();
 const files = {
+  ...Object.fromEntries(technologyLogos.map(file =>
+    [`/commercial/technology/${file}`, file.endsWith('.svg') ? 'image/svg+xml' : 'image/png'])),
   '/commercial/site.css': 'text/css; charset=utf-8',
   '/commercial/site.js': 'text/javascript; charset=utf-8',
   '/commercial/card-belt.js': 'text/javascript; charset=utf-8',
