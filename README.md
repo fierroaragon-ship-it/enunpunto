@@ -86,23 +86,21 @@ del globo usa datos de costas de Natural Earth.
 
 ### Cloudflare Pages
 
-El destino es la cuenta de Omar (Fierroomar@gmail.com) con acceso delegado
+El proyecto enunpunto (https://enunpunto-a52.pages.dev) está en la cuenta de Omar (Fierroomar@gmail.com) con acceso delegado
 de FIKAMI. Usar Direct Upload, sin conectar otro proveedor. El proyecto
 original de FIKAMI en enunpunto.pages.dev permanece intacto como respaldo.
 
-#### Primera publicación
+#### Configuración inicial y comprobaciones
 
 1. Verificar que la sesión permite listar Pages en la cuenta indicada abajo
    y administrar la zona enunpunto.com. Ante un 403, detener la publicación.
    Guardar las credenciales fuera de Git. Revisar los registros web y
    conservar MX, TXT (SPF y DKIM), destinos y reglas de Email Routing.
-2. Si no existe, crear el proyecto en esa cuenta con
-   `wrangler pages project create enunpunto --production-branch main`
-   después de exportar el identificador de cuenta indicado abajo. Comprobar
-   el subdominio asignado por Pages. Habilitar Web Analytics de Pages en
-   el proyecto nuevo y publicar con el procedimiento siguiente.
+2. El proyecto ya existe. Confirmar que la lista de Pages muestra
+   enunpunto-a52.pages.dev antes de publicar. Verificar la integración
+   de Web Analytics de Pages en la cuenta de Omar.
 3. En Custom domains del nuevo proyecto, asociar enunpunto.com y
-   www.enunpunto.com. Usar el destino asignado al nuevo proyecto para
+   www.enunpunto.com. Usar enunpunto-a52.pages.dev para
    ambos CNAME con proxy. No reemplazar registros de correo.
 4. Verificar certificados activos y activar Always Use HTTPS en la zona.
    En Single Redirects añadir la regla de [www](docs/cloudflare-www.json)
