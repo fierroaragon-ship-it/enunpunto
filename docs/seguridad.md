@@ -1,0 +1,62 @@
+# Administración de Enunpunto
+
+La web estática se publica en Pages de Omar, proyecto enunpunto. El Worker
+enunpunto-contact solo atiende https://enunpunto.com/api/contact. No hay cuentas
+de visitantes ni sesiones de aplicación. Las vistas de desarrollo de Home,
+Residence y Central no deben desplegarse como servidores. Mantener el respaldo
+de FIKAMI hasta la aceptación.
+
+## Contacto
+
+El widget administrado de Turnstile usa la acción contact. Su identificador
+público se encuentra en commercial/page.mjs y components/contact-form.tsx.
+La clave privada TURNSTILE_SECRET solo se configura en el Worker mediante
+Cloudflare Secrets. Para rotarla usar la entrada interactiva de
+`wrangler secret put TURNSTILE_SECRET --config worker/wrangler.jsonc`.
+Nunca incluir valores en argumentos, capturas, logs, Git ni variables públicas.
+La credencial de administración delegada está en el Llavero de macOS como
+ENUNPUNTO Management. Wrangler usa la sesión de FIKAMI y la cuenta de Omar.
+
+Para cambios en el servidor ejecutar desde main limpio tras las pruebas
+`wrangler deploy --config worker/wrangler.jsonc`. Revisar que los enlaces MAIL
+y LIMIT estén presentes y el secreto configurado. La ruta de producción
+requiere JSON, origen exacto, consentimiento, tipos y longitudes válidos y
+verificación Siteverify con hostname y acción. No se permite CORS externo.
+MAIL solo puede enviar al Gmail verificado de Miguel, también destino de
+miguel@enunpunto.com. El remitente y los encabezados son fijos. La respuesta
+202 significa aceptación por el servicio de envío. Revisar el buzón para
+confirmar recepción. Ante error de envío no reintentar automáticamente.
+
+LIMIT usa Durable Objects SQLite. Cada IP tiene hasta diez intentos por
+minuto. Una combinación de correo, tema y mensaje se reserva diez minutos
+antes del envío, incluso si el resultado posterior es incierto. Solo se usan
+identificadores derivados y contadores temporales. La cuota gratuita puede
+agotarse. No activar facturación automática ni registrar el cuerpo de la solicitud.
+El sitio aplica CSP con hashes para scripts estáticos, protección de marcos,
+permisos restringidos y HSTS por un día sin preload ni subdominios.
+Comprobar consola, navegación, encabezados, rechazos 400/403/405 y envío
+real tras cada cambio. Si falla, restaurar la última versión estable desde
+Pages y, por separado, la versión compatible del Worker.
+
+## Textos pendientes
+
+Los tres borradores en commercial/legal.mjs se sirven con noindex y sin
+sitemap. Antes de aprobarlos Omar debe confirmar nombre legal, domicilio,
+contacto ARCO, conservación y eliminación de correo y respaldos, encargados,
+transferencias y condiciones efectivas. Revisar también las páginas anteriores
+/privacy y /es/privacidad. Tras la aprobación actualizar fecha y metadatos,
+retirar la marca de borrador y agregar al sitemap las versiones aprobadas.
+
+Referencias oficiales consultadas el 16 de diciembre de 2026
+* [LFPDPPP, capítulos II a IV](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf)
+* [Ley Federal de Protección al Consumidor](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf)
+* [Validación en servidor](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+* [Web Analytics de Pages](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+
+## Web Analytics
+
+Pendiente de decisión de Omar. Desde su cuenta entrar en Workers & Pages,
+enunpunto, Metrics y Web Analytics. Revisar las condiciones de tratamiento y
+actualizar los avisos antes de activar. Habilitar la integración de Pages,
+volver a desplegar y comprobar un solo beacon en la web y visitas en el panel.
+No ampliar permisos del token, instalar otras etiquetas ni tocar otros sitios.

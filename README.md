@@ -65,10 +65,9 @@ hreflang y sitemap. Sin dominio configurado, la vista local indica no indexar.
 Para alojar el servidor, colócalo detrás de un proxy HTTPS que pueda llegar a su
 interfaz local.
 
-El formulario prepara un archivo de consulta descargable en el navegador. Al
-configurar `ENUNPUNTO_CONTACT_EMAIL` con el correo comercial autorizado, también
-ofrece abrir la consulta en el cliente de correo. El sitio no almacena ni envía
-datos del formulario por su cuenta.
+La web publicada usa Turnstile y el Worker de contacto de Omar. La vista
+local no envía consultas. Consultar [seguridad, secretos, textos pendientes
+y Web Analytics](docs/seguridad.md) antes de publicar.
 
 ### Desarrollo local con Next.js
 
@@ -115,10 +114,8 @@ original de FIKAMI en enunpunto.pages.dev permanece intacto como respaldo.
 #### Publicaciones desde main
 
 Desde P15 con Node.js 22.18+ y Wrangler 4, después del push normal a main,
-ejecutar en una terminal autenticada de FIKAMI. El formulario prepara el
-archivo en el navegador. Mantener sin definir CONTACT_EMAIL y
-ENUNPUNTO_CONTACT_EMAIL como en la portada original salvo autorización
-para habilitar el cliente de correo.
+ejecutar en una terminal autenticada de FIKAMI. Para cambios del servidor, publicar también
+el Worker según la guía de seguridad.
 
 ```sh
 (

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { documents, legalPage } from "../commercial/legal.mjs";
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -51,13 +53,31 @@ const redirects = [
 ];
 await writeFile(resolve(output,'_redirects'),redirects.map(([from,to])=>`${from} ${to} 308`).join('\n')+'\n');
 
-const headers = {
-  ...pageHeaders,
-  // Pages injects one beacon at deployment time when Web Analytics is enabled.
-  'Content-Security-Policy': pageHeaders['Content-Security-Policy']
-    .replace("script-src 'self'", "script-src 'self' https://static.cloudflareinsights.com")
-    .replace("connect-src 'none'", "connect-src 'self' https://cloudflareinsights.com")
+for(const slug of Object.keys(documents)){
+  await writeFile(resolve(output,slug+'.html'),legalPage(slug,origin));
+  commercial.push('/'+slug);
+}
+const common = {
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'strict-origin-when-cross-origin',
+  'X-Frame-Options':'DENY',
+  'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Strict-Transport-Security':'max-age=86400'
 };
-const rules = Object.entries(headers).map(([name,value])=>`  ${name}: ${value}`).join('\n');
-await writeFile(resolve(output,'_headers'),commercial.map(path=>`${path}\n${rules}`).join('\n\n')+'\n');
+const blocks=['/*\n'+Object.entries(common).map(([k,v])=>'  '+k+': '+v).join('\n'),
+  'https://enunpunto-a52.pages.dev/*\n  X-Robots-Tag: noindex'];
+for(const path of new Set([...commercial,...entries.map(e=>e.path)])){
+  const html=await readFile(resolve(output,path==='/'?'index.html':'.'+path+'.html'),'utf8');
+  const hashes=Array.from(html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g),
+    m=>!m[1]?"":"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
+  const legacy=!commercial.includes(path);
+  const challenge=html.includes('cf-turnstile')?' https://challenges.cloudflare.com':'';
+  const csp=pageHeaders['Content-Security-Policy']
+    .replace("script-src 'self'", "script-src 'self' https://static.cloudflareinsights.com"+challenge+' '+hashes.join(' '))
+    .replace("connect-src 'none'", "connect-src 'self' https://cloudflareinsights.com"+challenge)
+    .replace("style-src 'self'", "img-src 'self' data: blob:; frame-src 'self'"+challenge+"; style-src 'self'"+(legacy?" 'unsafe-inline'":""));
+  if(csp.length>1900)throw new Error('CSP exceeds header limit for '+path);
+  blocks.push(path+'\n  Content-Security-Policy: '+csp+'\n  Cache-Control: no-cache');
+}
+await writeFile(resolve(output,'_headers'),blocks.join('\n\n')+'\n');
 console.log(`Cloudflare export: ${entries.length} pages for ${origin}`);

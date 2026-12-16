@@ -1,3 +1,4 @@
+import { contactCopy } from './contact-copy.mjs';
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, careDestination } from './navigation.mjs';
@@ -95,7 +96,7 @@ function footer(lang, page, e) {
     <div>${brand(lang)}<p>${e.intro}</p></div>
     <nav aria-label="${e.labels.nav}">${menuPages.map(key => navLink(lang,page,key,titleFor(lang,key))).join('')}</nav>
     <nav class="footer-languages" aria-label="${e.labels.languages}">${languageLinks(lang,page)}</nav>
-    </div><div class="wrap footer-bottom"><span>© ENUNPUNTO</span><button type="button" class="intro-replay" data-intro-replay hidden>${polish[lang].replay}</button><a href="${pathForPage(lang,'contact')}#inquiry-privacy">${e.labels.privacy}</a></div></footer>`;
+    </div><div class="wrap footer-bottom"><span>© ENUNPUNTO</span><button type="button" class="intro-replay" data-intro-replay hidden>${polish[lang].replay}</button><a href="/aviso-de-privacidad">${contactCopy[lang][2]}</a><a href="/terminos-y-condiciones">${contactCopy[lang][6]}</a><a href="/cookies">Cookies</a></div></footer>`;
 }
 
 function action(lang, page, text, secondary = false) {
@@ -219,13 +220,16 @@ function contact(lang,e,t,r,recipient,catalog) {
   return `<section class="contact-panel"><div class="wrap section contact-grid">
     <div class="contact-copy">${breadcrumb(lang,e,6)}<h1>${e.titles[6]}</h1><p class="lead">${t.prompt}</p>
     <figure class="globe-object" data-globe><img class="globe" src="/commercial/globe.svg" alt="" width="540" height="492"><canvas hidden tabindex="0" aria-label="${r.globe}" width="540" height="540"></canvas><figcaption><span data-globe-active hidden>${r.globe}</span><span data-globe-static>${r.globeStatic}</span></figcaption></figure></div>
-    <form id="inquiry" data-recipient="${recipient}" data-ready="${t.ready}" data-mail-ready="${t.mailReady}">
+    <form id="inquiry" method="post" action="/api/contact" data-ok="${contactCopy[lang][3]}" data-error="${contactCopy[lang][4]}" data-limit="${contactCopy[lang][5]}">
     <label>${t.fields[0]}<input name="name" autocomplete="name" maxlength="100" required></label>
     <label>${t.fields[1]}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label>${t.fields[2]}<select name="project">${projectOptions}</select></label>
     <label>${t.fields[3]}<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
-    <button class="button primary" type="submit" disabled>${t.prepare}</button>
-    <p class="form-status" role="status"></p><div class="actions"><a class="button secondary" data-download hidden download="enunpunto.txt">${t.download}</a><a class="button secondary" data-email hidden>${t.email}</a></div><p class="privacy-note" id="inquiry-privacy">${recipient ? e.privacy : r.prep}</p></form>
+    <label class="consent"><input type="checkbox" name="consent" required><span>${contactCopy[lang][1]} <a class="privacy-link" href="/aviso-de-privacidad" target="_blank" rel="noopener" id="inquiry-privacy">${contactCopy[lang][2]}</a></span></label>
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGzKou1fm-QaRgVz" data-action="contact" data-appearance="interaction-only" data-size="flexible"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <button class="button primary" type="submit" disabled>${contactCopy[lang][0]}</button>
+    <p class="form-status" role="status"></p><div class="actions"><a class="button secondary" data-download hidden download="enunpunto.txt">${t.download}</a></div></form>
     </div></section>`;
 }
 

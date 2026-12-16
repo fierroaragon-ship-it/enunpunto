@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Legal files are static Pages exports outside the Next router. */
 import Link from "next/link";
 import Image from "next/image";
 import { content } from "@/content/site-content";
@@ -17,12 +18,15 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
       <nav aria-label="Footer navigation">
-        <Link href={pathFor(locale, "services")}>{copy.nav[0].label}</Link>
-        <Link href={pathFor(locale, "serviceAreas")}>{copy.nav[2].label}</Link>
-        <Link href={pathFor(locale, "about")}>{copy.nav[3].label}</Link>
-        <Link href={pathFor(locale, "contact")}>{copy.nav[4].label}</Link>
-        <Link href={pathFor(locale, "privacy")}>{locale === "en" ? "Privacy" : "Privacidad"}</Link>
-        <Link href={pathFor(locale === "en" ? "es" : "en", "home")}>EN / ES</Link>
+        <Link prefetch={false} href={pathFor(locale, "services")}>{copy.nav[0].label}</Link>
+        <Link prefetch={false} href={pathFor(locale, "serviceAreas")}>{copy.nav[2].label}</Link>
+        <Link prefetch={false} href={pathFor(locale, "about")}>{copy.nav[3].label}</Link>
+        <Link prefetch={false} href={pathFor(locale, "contact")}>{copy.nav[4].label}</Link>
+        <Link prefetch={false} href={pathFor(locale, "privacy")}>{locale === "en" ? "Privacy" : "Privacidad"}</Link>
+        <Link prefetch={false} href={pathFor(locale === "en" ? "es" : "en", "home")}>EN / ES</Link>
+        <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+        <a href="/terminos-y-condiciones">Términos</a>
+        <a href="/cookies">Cookies</a>
       </nav>
       <p className="site-credit">{locale === "en" ? "Website by FIKAMI" : "Sitio web por FIKAMI"}</p>
     </footer>

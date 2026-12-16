@@ -66,7 +66,7 @@ if (form) {
   if (option) option.selected = true;
 
   const download = form.querySelector('[data-download]');
-  const email = form.querySelector('[data-email]');
+  const submit = form.querySelector('button[type=submit]');
   const status = form.querySelector('[role="status"]');
   let draftUrl;
 
@@ -74,9 +74,9 @@ if (form) {
     if (draftUrl) URL.revokeObjectURL(draftUrl);
     draftUrl = undefined;
     download.removeAttribute('href');
-    email.removeAttribute('href');
+
     download.hidden = true;
-    email.hidden = true;
+
     status.textContent = '';
   }
 
@@ -89,24 +89,34 @@ if (form) {
   }
 
   form.addEventListener('input', clearDraft);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (submit.disabled) return;
     clearDraft();
-    const draft = [...new FormData(form)].map(([key, value]) => {
-      const label = form.elements.namedItem(key).labels[0].firstChild.textContent;
-      return `${label}: ${value.trim()}`;
-    }).join('\n\n');
+    const fields = new FormData(form);
+    const draft = ['name','email','project','message'].map(key =>
+      form.elements.namedItem(key).labels[0].firstChild.textContent + ': ' + fields.get(key).trim()
+    ).join('\n\n');
     draftUrl = URL.createObjectURL(new Blob([draft], {type: 'text/plain;charset=utf-8'}));
     download.href = draftUrl;
     download.hidden = false;
-    const recipient = form.dataset.recipient;
-    if (recipient) {
-      email.href = `mailto:${recipient}?subject=ENUNPUNTO&body=${encodeURIComponent(draft)}`;
-      email.hidden = false;
-    }
-    status.textContent = recipient ? form.dataset.mailReady : form.dataset.ready;
+    const token = fields.get('cf-turnstile-response');
+    if (!token) { status.textContent = form.dataset.error; return; }
+    submit.disabled = true;
+    try {
+      const response = await fetch('/api/contact', {
+        method:'POST', headers:{'Content-Type':'application/json'}, redirect:'error',
+        body:JSON.stringify({name:fields.get('name'),email:fields.get('email'),
+          project:form.elements.project.selectedOptions[0].dataset.topic,
+          message:fields.get('message'),consent:fields.has('consent'),token})
+      });
+      status.textContent = response.status === 202 ? form.dataset.ok :
+        [409,429].includes(response.status) ? form.dataset.limit : form.dataset.error;
+      if (response.status === 202) form.reset();
+    } catch { status.textContent = form.dataset.error; }
+    finally { submit.disabled = false; window.turnstile?.reset(); }
   });
-  form.querySelector('button[type=submit]').disabled = false;
+  submit.disabled = false;
 }
 
 function bindExperience(wrapper, buttonAttribute, stateAttribute, stageClass) {

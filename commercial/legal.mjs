@@ -1,0 +1,33 @@
+export const documents = {
+  'aviso-de-privacidad': ['Aviso de privacidad', [
+    ['Quién atiende tu consulta','ENUNPUNTO es el nombre comercial del servicio. Están pendientes de confirmación el nombre legal y domicilio del responsable y el canal definitivo de privacidad. Mientras tanto, puedes escribir a miguel@enunpunto.com.'],
+    ['Datos y finalidades','Usamos tu nombre, correo, servicio y mensaje para evaluar tu solicitud y responder. Si los proporcionas, también usamos teléfono, idioma, medio de contacto, zona y características generales del inmueble. Evita incluir datos de salud, claves, códigos de acceso o ubicaciones precisas. No solicitamos estos datos para publicidad.'],
+    ['Seguridad y proveedores','Cloudflare aloja la web, procesa datos de conexión como IP y navegador, verifica el tráfico con Turnstile y gestiona el correo. Google presta el servicio de Gmail al equipo que recibe las consultas. Estos servicios pueden procesar datos fuera de México. Deben confirmarse los encargados, las condiciones de tratamiento y las transferencias aplicables antes de cerrar este aviso.'],
+    ['Conservación','El sitio no crea cuentas ni almacena un expediente de consultas. El control de frecuencia conserva identificadores derivados durante un minuto y el de duplicados durante diez minutos. La consulta enviada permanece en el buzón del equipo. Falta confirmar el plazo de conservación y el procedimiento de eliminación en correo y respaldos.'],
+    ['Tus derechos','Para acceder, rectificar, cancelar u oponerte al tratamiento (ARCO), revocar tu consentimiento o limitar el uso o divulgación, escribe a miguel@enunpunto.com. Indica tu nombre, medio de respuesta, datos involucrados y petición. Para rectificar, explica el cambio y el sustento. Te indicaremos cómo acreditar identidad o representación de forma segura. No adjuntes documentos sensibles al primer mensaje. Atenderemos la solicitud conforme a los plazos y excepciones legales.'],
+    ['Cambios','Consulta la fecha de esta página para identificar actualizaciones. Los cambios que requieran un nuevo consentimiento se comunicarán antes del nuevo tratamiento.']
+  ]],
+  'terminos-y-condiciones': ['Términos y condiciones', [
+    ['Alcance','Este sitio presenta servicios de ingeniería de redes y Wi-Fi, automatización, soporte y cuidado de inmuebles. Las demostraciones, imágenes y ejemplos son ilustrativos. Enviar una consulta no contrata servicios ni confirma precio, cobertura o disponibilidad. El alcance, las condiciones y los entregables se acuerdan para cada proyecto.'],
+    ['Uso responsable','Proporciona información veraz que puedas compartir. No envíes datos de terceros sin autorización ni uses el sitio para distribuir código dañino, suplantar personas o interferir con el servicio.'],
+    ['Propiedad intelectual','Los textos, imágenes, marcas, diseños y programas pertenecen a sus respectivos titulares. El acceso al sitio no transmite derechos. Para reutilizar materiales se requiere autorización cuando la ley no permita el uso directamente.'],
+    ['Responsabilidad','Las recomendaciones generales no sustituyen la evaluación del inmueble. Las páginas externas se rigen por sus propias condiciones. Ninguna disposición excluye la responsabilidad legal del proveedor ni limita derechos irrenunciables de las personas consumidoras en México.'],
+    ['Contacto','Para dudas sobre estos términos escribe a miguel@enunpunto.com. Falta confirmar la identidad y el domicilio del prestador.']
+  ]],
+  cookies: ['Cookies y almacenamiento local', [
+    ['Preferencias','Algunas páginas guardan en este navegador la preferencia de sonido o el idioma. Puedes borrar estos datos en la configuración del sitio. Se restablecerán las preferencias.'],
+    ['Seguridad','Cloudflare puede usar cookies técnicas y señales del dispositivo para proteger la conexión. Turnstile verifica el navegador en las páginas de contacto. Bloquear sus scripts o el almacenamiento necesario puede impedir el envío. Puedes escribir directamente a miguel@enunpunto.com.'],
+    ['Medición','Esta versión no incorpora rastreadores publicitarios ni Google Analytics. Antes de incorporar medición adicional se revisarán este aviso y los consentimientos aplicables.']
+  ]]
+};
+
+export function legalPage(slug,origin){
+  const [title,sections]=documents[slug];
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow"><link rel="canonical" href="${origin}/${slug}">
+  <title>${title} | ENUNPUNTO</title><link rel="stylesheet" href="/commercial/site.css"></head>
+  <body><main class="wrap section legal"><a href="/">← ENUNPUNTO</a>
+  <p class="eyebrow">Borrador para revisión · 16 de diciembre de 2026</p><h1>${title}</h1>
+  ${sections.map(([heading,text])=>`<section><h2>${heading}</h2><p>${text}</p></section>`).join('')}
+  <nav>${Object.entries(documents).map(([path,[name]])=>`<a href="/${path}">${name}</a>`).join(' · ')}</nav></main></body></html>`;
+}

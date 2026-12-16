@@ -27,3 +27,6 @@ credentials*
 *credentials*
 secrets*
 *secret*
+.wrangler/
+.dev.vars
+.dev.vars.*

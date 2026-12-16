@@ -1,0 +1,6 @@
+export const contactCopy={
+  es:['Enviar consulta','Autorizo el uso de mis datos para responder esta consulta.','Aviso de privacidad','Consulta enviada al equipo.','No se pudo confirmar el envío. Revisa los datos y la verificación o escribe a miguel@enunpunto.com.','Solicitud repetida o límite alcanzado. Espera diez minutos.','Términos'],
+  en:['Send inquiry','I agree to the use of my data to respond to this inquiry.','Privacy notice (ES)','Inquiry sent to the team.','Delivery unconfirmed. Check your details and verification or email miguel@enunpunto.com.','Duplicate or limit reached. Wait ten minutes.','Terms (ES)'],
+  de:['Anfrage senden','Ich stimme der Verarbeitung meiner Daten zur Beantwortung dieser Anfrage zu.','Datenschutz (ES)','Anfrage gesendet.','Versand nicht bestätigt. Daten und Prüfung kontrollieren oder an miguel@enunpunto.com schreiben.','Doppelte Anfrage oder Limit erreicht. Bitte zehn Minuten warten.','Bedingungen (ES)'],
+  ru:['Отправить запрос','Я согласен на обработку данных для ответа на запрос.','Конфиденциальность (ES)','Запрос отправлен.','Отправка не подтверждена. Проверьте данные или напишите на miguel@enunpunto.com.','Повтор или превышение лимита. Подождите десять минут.','Условия (ES)']
+};
