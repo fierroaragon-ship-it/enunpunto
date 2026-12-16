@@ -6,7 +6,7 @@ import { careDestination, homes, pageKeys, pathForPage } from '../commercial/nav
 import { render } from '../commercial/page.mjs';
 import { pathFor, slugs } from '../lib/routes.ts';
 
-const origin = getOrigin(process.env.ENUNPUNTO_SITE_ORIGIN);
+const origin = getOrigin(process.env.ENUNPUNTO_SITE_ORIGIN || "https://enunpunto.com");
 if (!origin.startsWith('https://')) throw new Error('Set ENUNPUNTO_SITE_ORIGIN to the HTTPS production address.');
 
 const recipient = getRecipient(process.env.ENUNPUNTO_CONTACT_EMAIL || process.env.CONTACT_EMAIL);

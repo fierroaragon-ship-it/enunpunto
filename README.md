@@ -70,17 +70,12 @@ configurar `ENUNPUNTO_CONTACT_EMAIL` con el correo comercial autorizado, tambié
 ofrece abrir la consulta en el cliente de correo. El sitio no almacena ni envía
 datos del formulario por su cuenta.
 
-### Aplicación web de GitHub y Vercel
+### Desarrollo local con Next.js
 
 La entrada de Next.js sirve la misma web comercial en `/`, `/en`, `/de` y
 `/ru`. Las páginas de servicios existentes conservan sus rutas y `/es`
 redirige a `/`. Para ejecutar la aplicación completa, usa `npm ci` y
-`npm run web:dev` (http://localhost:3000). Para producción usa
-`npm run build` y `npm run web:start`.
-
-En Vercel se puede reutilizar `NEXT_PUBLIC_SITE_URL` para el dominio principal
-y `CONTACT_EMAIL` para el destinatario comercial. Si no hay dominio
-configurado, el sitio de producción en Vercel toma su dominio de producción.
+`npm run web:dev` (http://localhost:3000).
 
 La portada comercial está disponible en cuatro idiomas y cada idioma tiene
 siete páginas de soluciones. Por ejemplo, `/soluciones/ingenieria-wifi`,
@@ -91,23 +86,58 @@ del globo usa datos de costas de Natural Earth.
 
 ### Cloudflare Pages
 
-El sitio comercial completo se publica como archivos estáticos. Next.js
-exporta las páginas anteriores y el mismo renderizador comercial genera
-las cuatro versiones de cada página actual. El formulario sigue preparando
-la consulta en el navegador. Para habilitar la opción de correo, proporciona
-`CONTACT_EMAIL` en el entorno de compilación con el destinatario autorizado.
+El destino es la cuenta de Omar (Fierroomar@gmail.com) con acceso delegado
+de FIKAMI. Usar Direct Upload, sin conectar otro proveedor. El proyecto
+original de FIKAMI en enunpunto.pages.dev permanece intacto como respaldo.
 
-Con Node.js 22.18 o superior, ejecuta desde P15:
+#### Primera publicación
+
+1. Verificar que la sesión permite listar Pages en la cuenta indicada abajo
+   y administrar la zona enunpunto.com. Ante un 403, detener la publicación.
+   Guardar las credenciales fuera de Git. Revisar los registros web y
+   conservar MX, TXT (SPF y DKIM), destinos y reglas de Email Routing.
+2. Si no existe, crear el proyecto en esa cuenta con
+   `wrangler pages project create enunpunto --production-branch main`
+   después de exportar el identificador de cuenta indicado abajo. Comprobar
+   el subdominio asignado por Pages. Habilitar Web Analytics de Pages en
+   el proyecto nuevo y publicar con el procedimiento siguiente.
+3. En Custom domains del nuevo proyecto, asociar enunpunto.com y
+   www.enunpunto.com. Usar el destino asignado al nuevo proyecto para
+   ambos CNAME con proxy. No reemplazar registros de correo.
+4. Verificar certificados activos y activar Always Use HTTPS en la zona.
+   En Single Redirects añadir la regla de [www](docs/cloudflare-www.json)
+   a la fase `http_request_dynamic_redirect` sin reemplazar otras reglas.
+   Conservar la ruta y la cadena de consulta.
+5. Verificar que `curl -I 'https://www.enunpunto.com/en?test=1'` devuelve
+   301 a `https://enunpunto.com/en?test=1`. Probar también HTTP, portada,
+   idiomas, sitemap, robots, botones, animaciones y descarga del formulario
+   en escritorio y móvil. Comparar los registros de correo y comprobar
+   que la regla de miguel sigue activa.
+
+#### Publicaciones desde main
+
+Desde P15 con Node.js 22.18+ y Wrangler 4, después del push normal a main,
+ejecutar en una terminal autenticada de FIKAMI. El formulario prepara el
+archivo en el navegador. Mantener sin definir CONTACT_EMAIL y
+ENUNPUNTO_CONTACT_EMAIL como en la portada original salvo autorización
+para habilitar el cliente de correo.
 
 ```sh
-ENUNPUNTO_SITE_ORIGIN=https://enunpunto.pages.dev node scripts/cloudflare-export.mjs
-wrangler pages deploy out --project-name enunpunto --branch main --commit-hash "$(git rev-parse HEAD)"
+(
+  set -e
+  export CLOUDFLARE_ACCOUNT_ID=fda140f9a31266f8494980e2445e4402
+  test "$(git branch --show-current)" = main
+  test -z "$(git status --porcelain)"
+  git fetch origin main
+  test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+  wrangler pages project list
+  npm ci
+  npm test
+  ENUNPUNTO_SITE_ORIGIN=https://enunpunto.com node scripts/cloudflare-export.mjs
+  wrangler pages deploy out --project-name enunpunto --branch main --commit-hash "$(git rev-parse HEAD)"
+)
 ```
 
-La exportación usa el origen de Pages en canónicas, alternantes, sitemap y
-robots. Las rutas anteriores redirigen al contenido vigente. Vercel conserva
-la web de respaldo con `X-Robots-Tag: noindex, follow`.
-
-En Cloudflare Pages, habilita el beacon de ENUNPUNTO en **Metrics > Web
-Analytics** y vuelve a desplegar. La integración de Pages inserta el beacon
-sin agregarlo al repositorio.
+La exportación combina Next.js y el renderizador comercial en out.
+Comprobar que las canónicas, alternantes, sitemap y robots usan el dominio
+definitivo. Repetir las pruebas del paso 5 tras cada publicación.
