@@ -32,7 +32,7 @@ for (const page of pageKeys) {
     commercial.push(path);
   }
 }
-for (const page of Object.keys(slugs.en).filter(key => key !== 'home' && key !== 'propertyCare')) {
+for (const page of Object.keys(slugs.en).filter(key => key !== 'home' && key !== 'propertyCare' && key !== 'seniorSafeHomes')) {
   const alternates = { en:pathFor('en',page), es:pathFor('es',page) };
   for (const path of Object.values(alternates)) {
     // Fail the release if Next did not export an existing page.
@@ -45,13 +45,15 @@ const sitemap = entries.map(({path,alternates}) => `  <url><loc>${origin}${path}
 await writeFile(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemap}\n</urlset>\n`);
 await writeFile(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 const redirects = [
+  ['/'+slugs.en.seniorSafeHomes,pathForPage('en','senior'),301],
+  ['/es/'+slugs.es.seniorSafeHomes,pathForPage('es','senior'),301],
   ['/es','/'],
   ['/index.html','/'],
   ...Object.keys(homes).map(lang => [pathForPage(lang,'care'),careDestination(lang)]),
   [`/${slugs.en.propertyCare}`,careDestination('en')],
   [`/es/${slugs.es.propertyCare}`,careDestination('es')]
 ];
-await writeFile(resolve(output,'_redirects'),redirects.map(([from,to])=>`${from} ${to} 308`).join('\n')+'\n');
+await writeFile(resolve(output,'_redirects'),redirects.map(([from,to,status=308])=>`${from} ${to} ${status}`).join('\n')+'\n');
 
 for(const slug of Object.keys(documents)){
   await writeFile(resolve(output,slug+'.html'),legalPage(slug,origin));

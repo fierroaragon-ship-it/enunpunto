@@ -56,7 +56,7 @@ html[data-page=home] .curtain:not(.intro-reset),.curtain.is-replaying{
 @media(prefers-reduced-motion:reduce){
   html[data-page=home] .curtain:not(.intro-reset),.curtain.is-replaying,.intro-replay{display:none}
 }
-@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root){animation:page-out .21s ease both}
 ::view-transition-new(root){animation:page-in .46s cubic-bezier(.18,.72,.3,1) both}
 @keyframes page-out{to{opacity:0}}
@@ -677,3 +677,13 @@ main .editorial-pair>div>h3{
 #inquiry .consent{display:flex;align-items:flex-start;gap:.55rem;font-size:.88rem}
 #inquiry .consent input{width:1.1rem;height:1.1rem;flex:none;margin-top:.15rem}
 #inquiry .cf-turnstile{min-width:0}
+
+.senior-guide{max-width:54rem;scroll-margin-top:80px}
+.senior-guide h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:1rem}
+.senior-guide details{border-bottom:1px solid var(--line)}
+.senior-guide summary{display:flex;justify-content:space-between;gap:1rem;padding:1.2rem 0;font-weight:750;color:#135985}
+.senior-guide summary::after{content:"+"}
+.senior-guide details[open] summary::after{content:"−"}
+.senior-guide details p{margin-bottom:1.25rem}
+.senior-links{display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;padding-block:1.3rem 2rem}
+.senior-links a{font-weight:700;color:#135985;text-decoration:underline;text-underline-offset:.25em}

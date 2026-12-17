@@ -8,6 +8,7 @@ import { ScrollState } from "@/components/scroll-state";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const copy = content[locale];
+  const seniorLink = <a href={pathFor(locale,"seniorSafeHomes")}>{locale === "es" ? "Adultos mayores" : "Older adults"}</a>;
 
   return (
     <header className="site-header">
@@ -20,11 +21,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         </span>
       </Link>
       <nav className="desktop-nav" aria-label="Primary navigation">
-        {copy.nav.map((item) => (
+        {copy.nav.filter(item => item.page !== "contact").map((item) => (
           <Link prefetch={false} key={item.page} href={pathFor(locale, item.page)}>
             {item.label}
           </Link>
         ))}
+        {seniorLink}
       </nav>
       <div className="header-actions">
         <LanguageSwitch locale={locale} label={copy.switchLabel} />
@@ -42,11 +44,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               <span className="brand-descriptor">{siteConfig.descriptor}</span>
             </span>
           </Link>
-          {copy.nav.map((item) => (
+          {copy.nav.filter(item => item.page !== "contact").map((item) => (
             <Link prefetch={false} key={item.page} href={pathFor(locale, item.page)}>
               {item.label}
             </Link>
           ))}
+          {seniorLink}
           <Link prefetch={false} className="button" href={pathFor(locale, "contact")}>
             {copy.ctaLabel}
           </Link>

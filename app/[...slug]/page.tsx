@@ -15,7 +15,7 @@ type PageProps = { params: Promise<{ slug?: string[] }> };
 function getPage(slug?: string[]) {
   const parsed = pageFromSegments(slug);
   if (!parsed) notFound();
-  if (parsed.page === "propertyCare") permanentRedirect(pathFor(parsed.locale, "propertyCare"));
+  if (parsed.page === "propertyCare" || parsed.page === "seniorSafeHomes") permanentRedirect(pathFor(parsed.locale, parsed.page));
   return parsed;
 }
 
@@ -23,11 +23,11 @@ export function generateStaticParams() {
   const params: { slug?: string[] }[] = [];
 
   (Object.keys(slugs.en) as PageKey[]).forEach((page) => {
-    if (page !== "home") params.push({ slug: [slugs.en[page]] });
+    if (page !== "home" && page !== "seniorSafeHomes") params.push({ slug: [slugs.en[page]] });
   });
 
   (Object.keys(slugs.es) as PageKey[]).forEach((page) => {
-    if (page !== "home") params.push({ slug: ["es", slugs.es[page]] });
+    if (page !== "home" && page !== "seniorSafeHomes") params.push({ slug: ["es", slugs.es[page]] });
   });
 
   return params;

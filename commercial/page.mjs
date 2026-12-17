@@ -1,3 +1,4 @@
+import { senior } from './senior.mjs';
 import { contactCopy, optionalNote } from './contact-copy.mjs';
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
@@ -65,7 +66,7 @@ function header(lang,page,e,catalog) {
       <span id="${prefix}-service-group-${index}">${name}</span>
       ${services.map(([,title,href]) => `<a href="${href}"${href === currentPath ? ' aria-current="page"' : ''}>${title}</a>`).join('')}
     </div>`).join('');
-  const serviceCurrent = page === 'services' || catalog.some(({services}) => services.some(service => service[2] === currentPath));
+  const serviceCurrent = page === 'services' || page !== 'senior' && catalog.some(({services}) => services.some(service => service[2] === currentPath));
   const nav = mobile => `${navLink(lang,page,'home',e.labels.home)}
     <details class="service-menu${serviceCurrent ? ' is-current' : ''}">
       <summary>${e.titles[0]}</summary>
@@ -74,6 +75,7 @@ function header(lang,page,e,catalog) {
         ${groupedLinks(mobile ? 'mobile' : 'desktop')}
       </div>
     </details>
+    ${navLink(lang,page,'senior',senior[lang].nav,'senior-link')}
     ${navLink(lang,page,'ecosystem',e.titles[5])}
     ${navLink(lang,page,'contact',e.titles[6],'header-contact')}`;
   return `<header class="masthead"><div class="wrap header-bar">${brand(lang)}
@@ -160,10 +162,10 @@ function breadcrumb(lang,e,index,title = e.titles[index]) {
 function pageHero(lang, page, e, index) {
   const photo = photoPath(page);
   const title = titleFor(lang,page);
-  const summary = page === 'senior' ? refinement[lang].senior[2] : e.summaries[index];
+  const summary = page === 'senior' ? senior[lang].lead : e.summaries[index];
   return `<section class="subhero ${photo ? 'with-photo' : ''}"><div class="wrap subhero-grid">
     <div class="subhero-copy">${breadcrumb(lang,e,index,title)}
-    <h1>${title}</h1><p class="lead">${summary}</p><div class="actions">${action(lang,'contact',e.labels.talk)}</div></div>
+    <h1>${title}</h1><p class="lead">${summary}</p><div class="actions">${page === 'senior' ? seniorAction(lang) : action(lang,'contact',e.labels.talk)}</div></div>
     ${photo ? `<img src="${photo}" class="subhero-photo" alt="" fetchpriority="high">` : ''}
     </div></section>`;
 }
@@ -240,16 +242,33 @@ function contactStrip(lang,e,page) {
   return `<section class="contact-strip"><div class="wrap reveal"><h2>${e.labels.talk}</h2>${action(lang,'contact',e.titles[6])}</div></section>`;
 }
 
+function seniorAction(lang) {
+  return `<a class="button primary" href="${pathForPage(lang,'contact')}?project=5#inquiry">${senior[lang].cta}</a>`;
+}
+
+function seniorGuide(lang,e) {
+  const text = senior[lang];
+  return `<section class="wrap section senior-guide" id="senior-options">
+    <h2>${text.heading}</h2><p>${text.intro}</p>
+    <div class="senior-links">${['engineering','automation'].map((page,i) =>
+      navLink(lang,'senior',page,e.titles[i+1])).join('')}</div>
+    <h2>${text.faq}</h2>
+    ${text.questions.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    <div class="actions">${seniorAction(lang)}</div>
+  </section>`;
+}
+
 function body(lang,page,e,t,r,recipient,catalog) {
   if (page === 'home') return home(lang,e,t,catalog);
   const index = sections.indexOf(page);
   if (page === 'contact') return contact(lang,e,t,r,recipient,catalog);
   const hero = page === 'engineering' ? engineering(lang,e,t) : pageHero(lang,page,e,index);
   if (page === 'senior') return hero + seniorExperience(r,sceneCopy[lang].incident) +
-    `<div class="wrap section page-content">${detailGrid(e.details[3].slice(1))}</div>` + contactStrip(lang,e,page) +
+    `<div class="wrap section page-content">${detailGrid(e.details[3].slice(1))}</div>` + seniorGuide(lang,e) +
     `<section id="residential-care" aria-labelledby="residential-care-title">
       <div class="wrap section page-content"><h2 id="residential-care-title">${e.titles[3]}</h2><p>${e.summaries[3]}</p>
-      ${detailGrid(e.details[3].slice(0,1),'h3')}</div>${careExperience(r)}
+      ${detailGrid(e.details[3].slice(0,1),'h3')}
+      <div class="senior-links"><a href="#senior-options">${senior[lang].related}</a></div></div>${careExperience(r)}
     </section>` + contactStrip(lang,e,'care');
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e,page);
   if (page === 'services') return hero + servicesDirectory(catalog,e) + contactStrip(lang,e,page);
@@ -258,7 +277,8 @@ function body(lang,page,e,t,r,recipient,catalog) {
     automation: () => automationExperience(r,sceneCopy[lang],polish[lang]),
     business: () => businessExperience(r)
   };
-  return `${hero}<section class="wrap section page-content">${detailGrid(e.details[index])}</section>${additions[page]?.() ?? ''}${contactStrip(lang,e,page)}`;
+  return `${hero}<section class="wrap section page-content">${detailGrid(e.details[index])}</section>${additions[page]?.() ?? ''}${['engineering','automation'].includes(page) ?
+    `<div class="wrap senior-links">${navLink(lang,page,'senior',senior[lang].related)}</div>` : ''}${contactStrip(lang,e,page)}`;
 }
 
 export function render(lang, origin, recipient, page = 'home') {
@@ -266,8 +286,8 @@ export function render(lang, origin, recipient, page = 'home') {
   const catalog = serviceCatalog(lang,e,r);
   const index = sections.indexOf(page);
   const name = page === 'home' ? e.intro : titleFor(lang,page);
-  const description = page === 'senior' ? r.senior[2] : index === -1 ? t.description : e.summaries[index];
-  const title = `${name} | ENUNPUNTO`;
+  const description = page === 'senior' ? senior[lang].description : index === -1 ? t.description : e.summaries[index];
+  const title = `${page === 'senior' ? senior[lang].title : name} | ENUNPUNTO`;
   const path = pathForPage(lang,page);
   const alternate = origin ? [
     `<link rel="canonical" href="${origin}${path}">`,
@@ -284,6 +304,19 @@ export function render(lang, origin, recipient, page = 'home') {
       '@context': 'https://schema.org',
       '@type': page === 'home' ? 'WebSite' : 'WebPage',
       name: title, description, url: origin + path, inLanguage: lang,
+      ...(page === 'senior' && {
+        mainEntity: {
+          '@type': 'Service', '@id': origin + path + '#service', name, description,
+          serviceType: senior[lang].heading, url: origin + path,
+          provider: { '@type':'Organization', name:'ENUNPUNTO', url:origin }
+        },
+        breadcrumb: {
+          '@type':'BreadcrumbList', itemListElement:[
+            { '@type':'ListItem', position:1, name:e.labels.home, item:origin + homes[lang] },
+            { '@type':'ListItem', position:2, name, item:origin + path }
+          ]
+        }
+      }),
       publisher: { '@type':'Organization', name:'ENUNPUNTO', url: origin, logo: origin + '/brand/enunpunto-symbol-clean.png' }
     })}</script>` : ''}<link rel="icon" href="/icons/favicon.svg"><link rel="stylesheet" href="/commercial/site.css">
     <link rel="modulepreload" href="/commercial/mouse-click.js">
