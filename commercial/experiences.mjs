@@ -139,12 +139,12 @@ export function seniorExperience(r, incident) {
   </section>`;
 }
 
-export function careExperience(r) {
+export function careExperience(r,action='') {
   const [title,...items] = r.care;
   const frequency = items.pop();
   return `<section id="maintenance-support" class="wrap section editorial-pair reveal"><img src="/images/maintenance-detail.jpg" alt="" loading="lazy"><div>
     <h3>${title}</h3><ul class="capability-list">${items.map(item=>`<li>${item}</li>`).join('')}</ul>
-    <p>${frequency}</p>
+    <p>${frequency}</p>${action}
     </div></section>`;
 }
 

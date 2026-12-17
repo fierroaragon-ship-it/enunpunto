@@ -2,11 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { content } from "@/content/site-content";
 import { siteConfig } from "@/config/site";
-import { pathFor, type Locale } from "@/lib/routes";
+import { inquiryPath, pathFor, type PageKey, type Locale } from "@/lib/routes";
 import { LanguageSwitch } from "@/components/language-switch";
 import { ScrollState } from "@/components/scroll-state";
 
-export function SiteHeader({ locale }: { locale: Locale }) {
+export function SiteHeader({ locale, page }: { locale: Locale; page?: PageKey }) {
   const copy = content[locale];
   const seniorLink = <a href={pathFor(locale,"seniorSafeHomes")}>{locale === "es" ? "Adultos mayores" : "Older adults"}</a>;
 
@@ -30,9 +30,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       </nav>
       <div className="header-actions">
         <LanguageSwitch locale={locale} label={copy.switchLabel} />
-        <Link prefetch={false} className="button small" href={pathFor(locale, "contact")}>
+        <a className="button small" href={inquiryPath(locale,page)}>
           {copy.ctaLabel}
-        </Link>
+        </a>
       </div>
       <details className="mobile-menu">
         <summary>{locale === "en" ? "Menu" : "Menú"}</summary>
@@ -50,9 +50,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             </Link>
           ))}
           {seniorLink}
-          <Link prefetch={false} className="button" href={pathFor(locale, "contact")}>
+          <a className="button" href={inquiryPath(locale,page)}>
             {copy.ctaLabel}
-          </Link>
+          </a>
         </div>
       </details>
     </header>

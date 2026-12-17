@@ -1,5 +1,5 @@
 import { senior } from './senior.mjs';
-import { contactCopy, optionalNote } from './contact-copy.mjs';
+import { contactCopy, optionalNote, assistance } from './contact-copy.mjs';
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, careDestination } from './navigation.mjs';
@@ -216,15 +216,24 @@ function ecosystem(e) {
 }
 
 function contact(lang,e,t,r,recipient,catalog) {
+  const [phone,callback,call,waiting,ok,duplicate,limit,hint] = assistance[lang];
+  const channels = ['+52 56 2786 0899','+52 55 2170 2541'].map(number=>{
+    const tel=number.replaceAll(' ','');
+    return `<div class="contact-line"><a class="button secondary" data-channel="call" href="tel:${tel}">${call} ${number}</a>
+      <a class="button primary" data-channel="whatsapp" aria-label="WhatsApp ${number}" href="https://wa.me/${tel.slice(1)}">WhatsApp</a></div>`;
+  }).join('');
   const projectOptions = catalog.map(({name,services}) => `<optgroup label="${name}">${services.map(([topic]) =>
     `<option data-topic="${topic}">${topic === 1 ? e.titles[1] : r.inquiry[topic]}</option>`).join('')}</optgroup>`).join('') +
     `<option data-topic="7">${r.inquiry.at(-1)}</option>`;
   return `<section class="contact-panel"><div class="wrap section contact-grid">
     <div class="contact-copy">${breadcrumb(lang,e,6)}<h1>${e.titles[6]}</h1><p class="lead">${t.prompt}</p>
     <figure class="globe-object" data-globe><img class="globe" src="/commercial/globe.svg" alt="" width="540" height="492"><canvas hidden tabindex="0" aria-label="${r.globe}" width="540" height="540"></canvas><figcaption><span data-globe-active hidden>${r.globe}</span><span data-globe-static>${r.globeStatic}</span></figcaption></figure></div>
-    <form id="inquiry" method="post" action="/api/contact" data-ok="${contactCopy[lang][3]}" data-error="${contactCopy[lang][4]}" data-limit="${contactCopy[lang][5]}">
+    <form id="inquiry" method="post" action="/api/contact" data-wait="${waiting}" data-duplicate="${duplicate}" data-ok="${ok}" data-error="${contactCopy[lang][4]}" data-limit="${limit}">
+    <div class="direct-contact">${channels}<a data-channel="email" href="mailto:miguel@enunpunto.com">miguel@enunpunto.com</a></div>
     <label>${t.fields[0]}<input name="name" autocomplete="name" maxlength="100" required></label>
     <label>${t.fields[1]}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label>${phone}<input name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="+52 …" data-hint="${hint}"></label>
+    <label class="consent"><input type="checkbox" name="callback">${callback}</label>
     <label>${t.fields[2]}<select name="project">${projectOptions}</select></label>
     <label>${optionalNote[lang]}<textarea name="message" rows="5" maxlength="500"></textarea></label>
     <label class="consent"><input type="checkbox" name="consent" required><span>${contactCopy[lang][1]} <a class="privacy-link" href="/aviso-de-privacidad" target="_blank" rel="noopener" id="inquiry-privacy">${contactCopy[lang][2]}</a></span></label>
@@ -268,7 +277,7 @@ function body(lang,page,e,t,r,recipient,catalog) {
     `<section id="residential-care" aria-labelledby="residential-care-title">
       <div class="wrap section page-content"><h2 id="residential-care-title">${e.titles[3]}</h2><p>${e.summaries[3]}</p>
       ${detailGrid(e.details[3].slice(0,1),'h3')}
-      <div class="senior-links"><a href="#senior-options">${senior[lang].related}</a></div></div>${careExperience(r)}
+      <div class="senior-links"><a href="#senior-options">${senior[lang].related}</a></div></div>${careExperience(r,`<a class="button primary" href="${pathForPage(lang,'contact')}?project=6#inquiry">${e.labels.talk}</a>`)}
     </section>` + contactStrip(lang,e,'care');
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e,page);
   if (page === 'services') return hero + servicesDirectory(catalog,e) + contactStrip(lang,e,page);
@@ -295,7 +304,7 @@ export function render(lang, origin, recipient, page = 'home') {
     `<link rel="alternate" hreflang="x-default" href="${origin}${pathForPage('es',page)}">`,
     `<meta property="og:url" content="${origin}${path}"><meta property="og:image" content="${origin}${photoPath(page) ?? photoPath('home')}">`
   ].join('\n') : '<meta name="robots" content="noindex">';
-  return `<!doctype html><html lang="${lang}" data-page="${page}"><head><meta charset="utf-8">
+  const html = `<!doctype html><html lang="${lang}" data-page="${page}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071323">
     <title>${title}</title><meta name="description" content="${description}">
     <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
@@ -324,4 +333,7 @@ export function render(lang, origin, recipient, page = 'home') {
     <script type="module" src="/commercial/site.js"></script></head><body>
     <a class="skip" href="#main">${t.skip}</a>${opening()}
     ${header(lang,page,e,catalog)}<main id="main">${body(lang,page,e,t,r,recipient,catalog)}</main>${footer(lang,page,e)}</body></html>`;
+  const topic = serviceCta[page]?.topic;
+  const target = pathForPage(lang,'contact');
+  return topic ? html.replaceAll(`href="${target}"`,`href="${target}?project=${topic}#inquiry"`) : html;
 }

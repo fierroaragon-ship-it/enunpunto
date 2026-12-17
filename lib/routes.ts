@@ -64,3 +64,8 @@ export function pageFromSegments(segments?: string[]) {
   const page = (Object.keys(slugs[locale]) as PageKey[]).find((key) => slugs[locale][key] === slug);
   return page ? { locale, page } : null;
 }
+
+export function inquiryPath(locale: Locale, page?: PageKey) {
+  const project = page === "smartLiving" ? 2 : page === "maintenance" ? 6 : 7;
+  return `${pathForPage(locale,"contact")}?project=${project}#inquiry`;
+}

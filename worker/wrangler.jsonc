@@ -9,5 +9,7 @@
   "send_email": [{"name":"MAIL","destination_address":"fierroaragon@gmail.com"}],
   "durable_objects":{"bindings":[{"name":"LIMIT","class_name":"Gate"}]},
   "migrations":[{"tag":"v1","new_sqlite_classes":["Gate"]}],
+  "d1_databases":[{"binding":"DB","database_name":"enunpunto-contact","database_id":"16dc3ee8-ba34-48d3-a51d-6595617e861c"}],
+  "triggers":{"crons":["*/5 * * * *"]},
   "observability":{"enabled":false}
 }

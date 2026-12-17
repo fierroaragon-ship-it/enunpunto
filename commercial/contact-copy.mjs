@@ -6,3 +6,10 @@ export const contactCopy={
 };
 
 export const optionalNote = {es:'Nota breve (opcional)',en:'Short note (optional)',de:'Kurze Nachricht (optional)',ru:'Краткое сообщение (необязательно)'};
+
+export const assistance = {
+  es:['Teléfono con prefijo de país (opcional)','Quiero que me llamen','Llamar','Verificando y guardando tu consulta…','Consulta guardada. Te contactaremos pronto.','Ya recibimos esta consulta. No necesitas repetirla.','Demasiados intentos. Espera un minuto o llámanos.','Escribe de 7 a 15 dígitos, incluido el prefijo de país.'],
+  en:['Phone with country code (optional)','Request a call back','Call','Verifying and saving your inquiry…','Inquiry saved. We’ll be in touch soon.','We already received this inquiry. No need to send it again.','Too many attempts. Wait a minute or call us.','Enter 7 to 15 digits including your country code.'],
+  de:['Telefon mit Landesvorwahl (optional)','Bitte rufen Sie mich zurück','Anrufen','Ihre Anfrage wird geprüft und gespeichert…','Anfrage gespeichert. Wir melden uns bald.','Diese Anfrage liegt uns bereits vor. Ein erneuter Versand ist nicht nötig.','Zu viele Versuche. Bitte warten Sie eine Minute oder rufen Sie uns an.','Geben Sie 7 bis 15 Ziffern einschließlich Landesvorwahl ein.'],
+  ru:['Телефон с кодом страны (необязательно)','Прошу перезвонить','Позвонить','Проверяем и сохраняем заявку…','Заявка сохранена. Скоро мы свяжемся с вами.','Мы уже получили эту заявку. Повторно отправлять её не нужно.','Слишком много попыток. Подождите минуту или позвоните нам.','Введите от 7 до 15 цифр, включая код страны.']
+};

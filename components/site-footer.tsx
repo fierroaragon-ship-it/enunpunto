@@ -2,10 +2,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { content } from "@/content/site-content";
-import { pathFor, type Locale } from "@/lib/routes";
+import { inquiryPath, pathFor, type PageKey, type Locale } from "@/lib/routes";
 import { siteConfig } from "@/config/site";
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+export function SiteFooter({ locale, page }: { locale: Locale; page?: PageKey }) {
   const copy = content[locale];
 
   return (
@@ -21,7 +21,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <Link prefetch={false} href={pathFor(locale, "services")}>{copy.nav[0].label}</Link>
         <Link prefetch={false} href={pathFor(locale, "serviceAreas")}>{copy.nav[2].label}</Link>
         <Link prefetch={false} href={pathFor(locale, "about")}>{copy.nav[3].label}</Link>
-        <Link prefetch={false} href={pathFor(locale, "contact")}>{copy.nav[4].label}</Link>
+        <a href={inquiryPath(locale,page)}>{copy.nav[4].label}</a>
         <Link prefetch={false} href={pathFor(locale, "privacy")}>{locale === "en" ? "Privacy" : "Privacidad"}</Link>
         <Link prefetch={false} href={pathFor(locale === "en" ? "es" : "en", "home")}>EN / ES</Link>
         <a href="/aviso-de-privacidad">Aviso de privacidad</a>

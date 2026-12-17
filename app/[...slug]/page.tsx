@@ -1,7 +1,7 @@
+import { inquiryPath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ContactForm } from "@/components/contact-form";
 import { HomePage } from "@/components/home-page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -118,7 +118,7 @@ function StandardPage({ locale, page }: { locale: Locale; page: PageKey }) {
           <div>
             <h2>{service.title}</h2>
             <p>{service.text}</p>
-            <a className="button" href={pageUrl(locale, "contact")}>{copy.ctaLabel}</a>
+            <a className="button" href={inquiryPath(locale,page)}>{copy.ctaLabel}</a>
           </div>
         </section>
       ) : null}
@@ -174,7 +174,7 @@ function StandardPage({ locale, page }: { locale: Locale; page: PageKey }) {
             <h2>{copy.form.title}</h2>
             <p>{copy.form.text}</p>
           </div>
-          <ContactForm copy={copy.form} />
+          <a className="button" href={inquiryPath(locale,page)}>{copy.ctaLabel} · WhatsApp</a>
         </section>
       ) : null}
 
@@ -200,9 +200,9 @@ export default async function Page({ params }: PageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} />
+      <SiteHeader page={page} locale={locale} />
       {page === "home" ? <main><HomePage locale={locale} /></main> : <StandardPage locale={locale} page={page} />}
-      <SiteFooter locale={locale} />
+      <SiteFooter page={page} locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

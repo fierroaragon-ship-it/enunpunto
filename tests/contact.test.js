@@ -18,3 +18,29 @@ test('El mensaje es opcional y no admite más de 500 caracteres',()=>{
   assert.equal(valid({...sample,message:'a'.repeat(501)}),false);
   assert.equal(valid({...sample,location:'private'}),false);
 });
+
+test('Teléfono opcional y devolución de llamada',()=>{
+  assert.ok(valid({...sample,lang:'de',callback:true,phone:'+52 55 1234 5678'}));
+  for(const patch of [{lang:'xx'},{callback:true},{phone:'123'},{phone:'12345678\r\nBcc:'},{callback:1}])
+    assert.equal(valid({...sample,...patch}),false);
+});
+
+import { render } from '../commercial/page.mjs';
+import { pathForPage } from '../commercial/navigation.mjs';
+
+for (const lang of ['es','en','de','ru']) test('Canales y preselección en '+lang,()=>{
+  const page=key=>render(lang,'https://enunpunto.com','',key);
+  const form=page('contact');
+  for(const number of ['525627860899','525521702541']){
+    assert.ok(form.includes('href="tel:+'+number+'"'));
+    assert.ok(form.includes('href="https://wa.me/'+number+'"'));
+  }
+  for(const field of ['phone','callback','consent','project'])assert.ok(form.includes('name="'+field+'"'));
+  for(const [key,topic] of Object.entries({business:3,engineering:1,automation:2,senior:5,services:7,ecosystem:7})){
+    const target=pathForPage(lang,'contact');
+    const html=page(key);
+    assert.ok(!html.includes('href="'+target+'"'));
+    assert.ok(html.includes(target+'?project='+topic+'#inquiry'));
+  }
+  for(const topic of [4,6])assert.ok(page('senior').includes('?project='+topic+'#inquiry'));
+});

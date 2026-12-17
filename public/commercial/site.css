@@ -687,3 +687,18 @@ main .editorial-pair>div>h3{
 .senior-guide details p{margin-bottom:1.25rem}
 .senior-links{display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;padding-block:1.3rem 2rem}
 .senior-links a{font-weight:700;color:#135985;text-decoration:underline;text-underline-offset:.25em}
+
+#inquiry{scroll-margin-top:7rem;min-width:0}
+#inquiry :is(label,input,textarea,select,.button,.form-status,.direct-contact){font-size:1.0625rem;line-height:1.5;overflow-wrap:anywhere}
+#inquiry :is(input:not([type=checkbox]),select,textarea,.button){min-height:48px;max-width:100%;white-space:normal}
+#inquiry :focus-visible{outline:3px solid #ffda80;outline-offset:4px}
+#inquiry .consent input{width:24px;height:24px}
+.direct-contact{display:grid;gap:.75rem}
+.direct-contact>a{text-decoration:underline;padding:.5rem 0}
+.contact-line{display:flex;gap:.5rem;flex-wrap:wrap}
+.contact-line a{flex:auto;padding:.65rem}
+@media(max-width:800px){
+  .contact-copy{display:contents}
+  .contact-copy .globe-object{order:2}
+  #inquiry .primary{justify-self:stretch}
+}

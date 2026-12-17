@@ -23,14 +23,20 @@ y LIMIT estén presentes y el secreto configurado. La ruta de producción
 requiere JSON, origen exacto, consentimiento, tipos y longitudes válidos y
 verificación Siteverify con hostname y acción. No se permite CORS externo.
 MAIL solo puede enviar al Gmail verificado de Miguel, también destino de
-miguel@enunpunto.com. El remitente y los encabezados son fijos. La respuesta
-202 significa aceptación por el servicio de envío. Revisar el buzón para
-confirmar recepción. Ante error de envío no reintentar automáticamente.
+miguel@enunpunto.com. Remitente fijo y Reply-To del cliente validado.
+202 confirma persistencia en D1 enunpunto-contact. El trigger crea la entrega
+y suma saved en la misma transacción. El Worker intenta enviar de inmediato.
+Cada cinco minutos revisa pendientes, con hasta cinco intentos totales.
+sent significa aceptación del proveedor. Revisar el buzón para confirmar
+recepción. Revisar failed y uncertain en deliveries antes de reenviar.
+La vista funnel agrega por día UTC, idioma y servicio. El abandono estimado
+es inicios menos guardados, limitado a cero. Los cambios de tema o día
+y el bloqueo de eventos pueden alterar la estimación.
 
-LIMIT usa Durable Objects SQLite. Cada IP tiene hasta diez intentos por
-minuto. Una combinación de correo, tema y mensaje se reserva diez minutos
-antes del envío, incluso si el resultado posterior es incierto. Solo se usan
-identificadores derivados y contadores temporales. La cuota gratuita puede
+LIMIT usa Durable Objects SQLite para diez intentos por IP por minuto
+y un límite separado de 40 eventos. D1 evita solicitudes repetidas durante
+diez minutos con una huella de correo, servicio, nota, teléfono y devolución.
+La cuota gratuita puede
 agotarse. No activar facturación automática ni registrar el cuerpo de la solicitud.
 El sitio aplica CSP con hashes para scripts estáticos, protección de marcos,
 permisos restringidos y HSTS por un día sin preload ni subdominios.

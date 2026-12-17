@@ -58,6 +58,17 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
   }
 }
 
+if (document.documentElement.dataset.page === 'senior') {
+  const syncTopic = () => {
+    const topic = location.hash === '#maintenance-support' ? 6 : location.hash === '#residential-care' ? 4 : 5;
+    for (const link of document.querySelectorAll('header a[href*="?project="],footer a[href*="?project="]')) {
+      link.search = '?project=' + topic;
+    }
+    for (const link of document.querySelectorAll('a[hreflang]')) link.hash = location.hash;
+  };
+  syncTopic();
+  window.addEventListener('hashchange',syncTopic);
+}
 const form = document.querySelector('#inquiry');
 if (form) {
   const project = new URLSearchParams(location.search).get('project');
@@ -65,6 +76,40 @@ if (form) {
   const option = Array.from(form.elements.project.options).find(option => option.dataset.topic === topic);
   if (option) option.selected = true;
 
+  const lang = document.documentElement.lang;
+  const selected = () => form.elements.project.selectedOptions[0];
+  const metric = event => {
+    fetch('/api/contact',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event,lang,project:selected().dataset.topic})}).catch(()=>{});
+  };
+  function syncLinks(){
+    for(const link of document.querySelectorAll('a[hreflang]')){
+      link.search='?project='+selected().dataset.topic;
+      link.hash='inquiry';
+    }
+    for(const link of form.querySelectorAll('[data-channel]')){
+      const label=encodeURIComponent('ENUNPUNTO · '+selected().textContent);
+      if(link.dataset.channel==='whatsapp')link.search='?text='+label;
+      if(link.dataset.channel==='email')link.search='?subject='+label;
+    }
+  }
+  syncLinks();
+  metric('view');
+  for(const link of form.querySelectorAll('[data-channel]'))link.addEventListener('click',()=>metric(link.dataset.channel));
+  const {phone,callback}=form.elements;
+  function validatePhone(){
+    phone.required=callback.checked;
+    const valid=/^\+?[0-9 ()-]+$/.test(phone.value) && /^[0-9]{7,15}$/.test(phone.value.replace(/\D/g,''));
+    phone.setCustomValidity(phone.value && !valid ? phone.dataset.hint : '');
+  }
+  let started=false;
+  form.addEventListener('input',event=>{
+    if(event.target.type==='hidden')return;
+    validatePhone();
+    syncLinks();
+    if(!started){metric('start');started=true;}
+  });
+  form.addEventListener('invalid',()=>metric('error'),true);
   const download = form.querySelector('[data-download]');
   const submit = form.querySelector('button[type=submit]');
   const status = form.querySelector('[role="status"]');
@@ -108,9 +153,9 @@ if (form) {
     ).join('\n\n');
     draftUrl = URL.createObjectURL(new Blob([draft], {type: 'text/plain;charset=utf-8'}));
     download.href = draftUrl;
-    download.hidden = false;
+    download.hidden = true;
     submit.disabled = true;
-    status.textContent = '…';
+    status.textContent = form.dataset.wait;
     let token;
     for (let attempt = 0; attempt < 60; attempt++) {
       if (!consent.checked || !draftUrl) { submit.disabled = false; return; }
@@ -118,18 +163,25 @@ if (form) {
       if (token) break;
       await new Promise(resolve => setTimeout(resolve, 250));
     }
-    if (!token) { status.textContent = form.dataset.error; submit.disabled = false; return; }
+    if (!token) { metric('error'); status.textContent = form.dataset.error; submit.disabled = false; return; }
     try {
       const response = await fetch('/api/contact', {
         method:'POST', signal:AbortSignal.timeout(20000), headers:{'Content-Type':'application/json'}, redirect:'error',
         body:JSON.stringify({name:fields.get('name'),email:fields.get('email'),
           project:form.elements.project.selectedOptions[0].dataset.topic,
-          message:fields.get('message'),consent:fields.has('consent'),token})
+          lang,phone:fields.get('phone'),callback:fields.has('callback'),message:fields.get('message'),consent:fields.has('consent'),token})
       });
       status.textContent = response.status === 202 ? form.dataset.ok :
-        [409,429].includes(response.status) ? form.dataset.limit : form.dataset.error;
-      if (response.status === 202) form.reset();
-    } catch { status.textContent = form.dataset.error; }
+        response.status === 409 ? form.dataset.duplicate : response.status === 429 ? form.dataset.limit : form.dataset.error;
+      if (response.status === 202) {
+        download.hidden=false;
+        const service=selected();
+        form.reset();
+        service.selected=true;
+        validatePhone();
+        started=false;
+      } else if(response.status!==409)metric('error');
+    } catch { metric('error'); status.textContent = form.dataset.error; }
     finally { submit.disabled = false; window.turnstile?.reset(); }
   });
   submit.disabled = false;

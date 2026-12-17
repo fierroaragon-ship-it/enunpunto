@@ -1,11 +1,11 @@
 export const documents = {
   'aviso-de-privacidad': ['Aviso de privacidad', [
     ['Quién atiende tu consulta','ENUNPUNTO es el nombre comercial del servicio. Están pendientes de confirmación el nombre legal y domicilio del responsable y el canal definitivo de privacidad. Mientras tanto, puedes escribir a miguel@enunpunto.com.'],
-    ['Información mínima de contacto','Solicitamos únicamente un nombre de contacto, correo electrónico y el tema general para dirigir y responder tu consulta. Puedes añadir una nota breve y opcional. El formulario exige tu autorización para responderte y una comprobación contra envíos automatizados. No se solicita consentimiento para publicidad.'],
+    ['Información mínima de contacto','Solicitamos únicamente un nombre de contacto, correo electrónico y el tema general para dirigir y responder tu consulta. Puedes añadir una nota breve y un teléfono opcional, necesario si solicitas una llamada. El formulario exige tu autorización para responderte y una comprobación contra envíos automatizados. No se solicita consentimiento para publicidad.'],
     ['Confidencialidad reforzada','En consultas de particulares, residencias privadas y hoteles, evita identificar a propietarios, huéspedes, personal o terceros. No incluyas direcciones precisas, imágenes, datos de salud, información de instalaciones ni detalles técnicos. La autorización para responder no permite publicar información ni fotografías.'],
     ['Intercambio privado','Los planos, contraseñas, documentos delicados y datos de acceso quedan fuera del sitio y del correo de contacto. Si el proyecto requiere alguno de ellos, acuerda previamente un canal privado, los destinatarios autorizados y las condiciones de protección. Cuando corresponda, se deberá formalizar un acuerdo específico de confidencialidad antes del intercambio.'],
     ['Seguridad y proveedores','Cloudflare aloja la web, procesa datos de conexión como IP y navegador, verifica el tráfico con Turnstile y gestiona el correo. Google presta el servicio de Gmail al equipo que recibe las consultas. Estos servicios pueden procesar datos fuera de México. Deben confirmarse los encargados, las condiciones de tratamiento y las transferencias aplicables antes de cerrar este aviso.'],
-    ['Conservación','El sitio no crea cuentas ni almacena un expediente de consultas. El control de frecuencia conserva identificadores derivados durante un minuto y el de duplicados durante diez minutos. Si descargas una copia, se guarda en tu dispositivo. La consulta enviada permanece en el buzón del equipo. Falta confirmar el plazo de conservación y el procedimiento de eliminación en correo y respaldos.'],
+    ['Conservación','Guardamos la consulta, el idioma, la autorización y el estado de la notificación en Cloudflare D1 para atenderte y reintentar avisos fallidos. El control de frecuencia conserva identificadores derivados durante un minuto y el de duplicados durante diez minutos. Si descargas una copia, se guarda en tu dispositivo. La consulta enviada permanece en el buzón del equipo. Falta confirmar el plazo de conservación y el procedimiento de eliminación en D1, correo y respaldos.'],
     ['Tus derechos','Para acceder, rectificar, cancelar u oponerte al tratamiento (ARCO), revocar tu consentimiento o limitar el uso o divulgación, escribe a miguel@enunpunto.com. Indica tu nombre, medio de respuesta, datos involucrados y petición. Para rectificar, explica el cambio y el sustento. Te indicaremos cómo acreditar identidad o representación de forma segura. No adjuntes documentos sensibles al primer mensaje. Atenderemos la solicitud conforme a los plazos y excepciones legales.'],
     ['Cambios','Consulta la fecha de esta página para identificar actualizaciones. Los cambios que requieran un nuevo consentimiento se comunicarán antes del nuevo tratamiento.']
   ]],
@@ -21,7 +21,7 @@ export const documents = {
   cookies: ['Cookies y almacenamiento local', [
     ['Preferencias','Algunas páginas guardan en este navegador la preferencia de sonido o el idioma. Puedes borrar estos datos en la configuración del sitio. Se restablecerán las preferencias.'],
     ['Seguridad','Cloudflare puede usar cookies técnicas y señales del dispositivo para proteger la conexión. Turnstile verifica el navegador en las páginas de contacto. Bloquear sus scripts o el almacenamiento necesario puede impedir el envío. Puedes escribir directamente a miguel@enunpunto.com.'],
-    ['Medición','Esta versión no incorpora rastreadores publicitarios ni Google Analytics. Antes de incorporar medición adicional se revisarán este aviso y los consentimientos aplicables.']
+    ['Medición','Esta versión no incorpora rastreadores publicitarios ni Google Analytics. Contamos visitas al formulario, inicios, solicitudes, errores y clics de contacto por día, idioma y servicio sin guardar datos personales en estas métricas. Si eliges WhatsApp se abrirá el servicio externo con el tema seleccionado.']
   ]]
 };
 
@@ -31,7 +31,7 @@ export function legalPage(slug,origin){
   <meta name="robots" content="noindex,follow"><link rel="canonical" href="${origin}/${slug}">
   <title>${title} | ENUNPUNTO</title><link rel="stylesheet" href="/commercial/site.css"></head>
   <body><main class="wrap section legal"><a href="/">← ENUNPUNTO</a>
-  <p class="eyebrow">Borrador para revisión · 16 de diciembre de 2026</p><h1>${title}</h1>
+  <p class="eyebrow">Borrador para revisión · 17 de diciembre de 2026</p><h1>${title}</h1>
   ${sections.map(([heading,text])=>`<section><h2>${heading}</h2><p>${text}</p></section>`).join('')}
   <nav>${Object.entries(documents).map(([path,[name]])=>`<a href="/${path}">${name}</a>`).join(' · ')}</nav></main></body></html>`;
 }

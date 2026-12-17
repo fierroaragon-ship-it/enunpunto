@@ -1,3 +1,17 @@
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+function database(){
+  const db=new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../worker/schema.sql',import.meta.url),'utf8'));
+  return {db,prepare(sql){
+    const stmt=db.prepare(sql);
+    const bind=(...values)=>({
+      first:()=>stmt.get(...values),run:()=>stmt.run(...values),all:()=>({results:stmt.all(...values)})
+    });
+    return {...bind(),bind};
+  }};
+}
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -17,7 +31,12 @@ hooks.deregister();
 
 test('La verificación, la reserva y el límite se aplican antes del envío',async t=>{
   const gates=new Map(),sent=[];
-  const env={TURNSTILE_SECRET:'test',MAIL:{send:m=>sent.push(m)},LIMIT:{
+  const DB=database();
+  const env={DB,TURNSTILE_SECRET:'test',MAIL:{send:m=>{
+    assert.equal(DB.db.prepare('SELECT count(*) n FROM inquiries').get().n,1);
+    sent.push(m);
+    if(sent.length===1)throw Error('offline');
+  }},LIMIT:{
     getByName(key){
       if(!gates.has(key)){
         const data=new Map();
@@ -47,6 +66,32 @@ test('La verificación, la reserva y el límite se aplican antes del envío',asy
   for(let i=0;i<7;i++)assert.equal(await request(),409);
   assert.equal(await request(),429);
   assert.equal(sent.length,1);
+  assert.equal(DB.db.prepare('SELECT state FROM deliveries').get().state,'pending');
+  DB.db.exec('UPDATE deliveries SET due=0');
+  await Promise.all([worker.scheduled({},env),worker.scheduled({},env)]);
+  assert.equal(sent.length,2);
+  assert.equal(DB.db.prepare('SELECT state FROM deliveries').get().state,'sent');
+  assert.equal(DB.db.prepare('SELECT submissions FROM funnel').get().submissions,1);
+  assert.match(sent[0].raw,/Reply-To: a@example.com/);
   assert.equal(sent[0].to,'fierroaragon@gmail.com');
   assert.match(sent[0].raw,/Content-Type: text\/plain/);
+});
+
+test('Métricas sin datos de contacto y abandono estimado',async()=>{
+  const DB=database();
+  const env={DB,LIMIT:{getByName:()=>({allow:()=>true})}};
+  const origin='https://enunpunto.com';
+  async function record(event,extra={}){
+    const body=JSON.stringify({lang:'ru',project:'5',event,...extra});
+    return (await worker.fetch(new Request(origin+'/api/contact',{method:'POST',body,headers:{
+      Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1','Content-Length':String(body.length)
+    }}),env)).status;
+  }
+  assert.equal(await record('saved'),400);
+  assert.equal(await record('start',{email:'a@example.com'}),400);
+  for(const event of ['view','start','error','whatsapp'])assert.equal(await record(event),204);
+  const row=DB.db.prepare('SELECT * FROM funnel').get();
+  assert.equal(row.estimated_abandonments,1);
+  assert.equal(row.whatsapp,1);
+  assert.equal(row.errors,1);
 });
