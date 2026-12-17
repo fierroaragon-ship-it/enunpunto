@@ -181,7 +181,7 @@ function StandardPage({ locale, page }: { locale: Locale; page: PageKey }) {
       {page === "privacy" ? (
         <section className="section prose">
           <h2>{copy.privacy.title}</h2>
-          <p>{copy.privacy.text}</p>
+          <p>{copy.privacy.text} <a href="https://enunpunto.com/aviso-de-privacidad">Aviso de privacidad (ES)</a></p>
           {copy.privacy.sections.map((section) => (
             <section key={section.title}>
               <h3>{section.title}</h3>

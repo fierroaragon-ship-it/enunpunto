@@ -60,3 +60,19 @@ enunpunto, Metrics y Web Analytics. Revisar las condiciones de tratamiento y
 actualizar los avisos antes de activar. Habilitar la integración de Pages,
 volver a desplegar y comprobar un solo beacon en la web y visitas en el panel.
 No ampliar permisos del token, instalar otras etiquetas ni tocar otros sitios.
+
+## Revisión de entrega
+
+Los formularios piden nombre, correo, tema y consentimiento. La nota breve
+es opcional. Turnstile se carga al marcar la autorización y se valida con
+Siteverify en el Worker. Las pruebas de tests/contact-worker.test.js simulan
+Cloudflare y el correo. Para acreditar la entrega real comprobar en Gmail
+una sola consulta con asunto «Consulta ENUNPUNTO» y, por separado, un mensaje
+externo dirigido a miguel@enunpunto.com. No usar datos reales de proyectos.
+Mantener la excepción ACME en la redirección de www para que Pages pueda
+validar y renovar el certificado.
+
+Omar debe aprobar también el alcance de la confidencialidad reforzada, las
+personas con acceso, los canales privados para documentación y el procedimiento
+para acordar confidencialidad por proyecto. No solicitar planos ni contraseñas
+mediante la web. Los borradores no sustituyen esa aprobación.

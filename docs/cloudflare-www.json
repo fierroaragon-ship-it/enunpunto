@@ -1,7 +1,7 @@
 {
   "ref": "enunpunto_www_to_apex",
   "description": "ENUNPUNTO www a HTTPS sin www",
-  "expression": "(http.host eq \"www.enunpunto.com\")",
+  "expression": "(http.host eq \"www.enunpunto.com\" and not starts_with(http.request.uri.path, \"/.well-known/acme-challenge/\"))",
   "action": "redirect",
   "action_parameters": {
     "from_value": {

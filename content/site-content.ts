@@ -191,14 +191,14 @@ export const content: Record<Locale, LocalizedContent> = {
     },
     form: {
       title: "Request a property assessment",
-      text: "Tell us about your property and the kind of support you need. We will review the details and contact you with the best next step.",
+      text: "Choose a service so we can reply. Omit addresses, passwords and technical details.",
       submit: "Send request",
       sending: "Sending...",
       success: "Thank you. Your information has been received for review.",
       required: "This field is required.",
       privacy: "I agree to be contacted about my property assessment request.",
       labels: {
-        name: "Full name",
+        name: "Contact name",
         email: "Email",
         phone: "Phone or WhatsApp",
         language: "Preferred language",
@@ -213,11 +213,11 @@ export const content: Record<Locale, LocalizedContent> = {
     },
     privacy: {
       title: "Privacy Policy",
-      text: "This first version is a placeholder policy structure and should be reviewed before publication.",
+      text: "We request only the information needed to respond. The full Spanish notice is pending approval.",
       sections: [
-        { title: "Information collected", text: "Contact form submissions may include name, email, phone, property location and service needs." },
+        { title: "Information collected", text: "A contact name, email and topic are requested. A short note is optional. Cloudflare checks for automated submissions." },
         { title: "Use of information", text: "Information is used only to evaluate and respond to property service requests." },
-        { title: "Pending legal review", text: "Final retention, contact and legal terms must be supplied before launch." },
+        { title: "Pending legal review", text: "Do not share plans, passwords, photos or sensitive files here. Private homes and hotels require confidential handling. Contact miguel@enunpunto.com to exercise your privacy rights." },
       ],
     },
     pages: {
@@ -231,7 +231,7 @@ export const content: Record<Locale, LocalizedContent> = {
       serviceAreas: { title: "Service Areas | ENUNPUNTO", description: "Initial service areas in Riviera Maya, Cancun, Playa del Carmen, Puerto Morelos, Tulum and Huatulco.", intro: "Initial coverage is intentionally specific and evaluated by project scope." },
       about: { title: "About | ENUNPUNTO", description: "About ENUNPUNTO and its property care approach.", intro: "A local presence for homeowners who need clarity, care and technical support." },
       contact: { title: "Contact | ENUNPUNTO", description: "Request a property assessment from ENUNPUNTO.", intro: "Tell us where your property is and what kind of support you need." },
-      privacy: { title: "Privacy | ENUNPUNTO", description: "Privacy policy structure for ENUNPUNTO.", intro: "A provisional policy structure pending final legal review." },
+      privacy: { title: "Privacy | ENUNPUNTO", description: "Contact data and privacy at ENUNPUNTO.", intro: "Privacy and contact." },
     },
   },
   es: {
@@ -319,14 +319,14 @@ export const content: Record<Locale, LocalizedContent> = {
     },
     form: {
       title: "Solicitar evaluación",
-      text: "Cuéntanos sobre tu propiedad y el tipo de apoyo que necesitas. Revisaremos la información y te contactaremos para definir el mejor siguiente paso.",
+      text: "Selecciona el servicio para que podamos responderte. Omite ubicaciones, contraseñas y detalles técnicos.",
       submit: "Enviar solicitud",
       sending: "Enviando...",
       success: "Gracias. Hemos recibido tu información para revisión.",
       required: "Este campo es obligatorio.",
       privacy: "Acepto que me contacten sobre mi solicitud de evaluación.",
       labels: {
-        name: "Nombre completo",
+        name: "Nombre de contacto",
         email: "Email",
         phone: "Teléfono o WhatsApp",
         language: "Idioma preferido",
@@ -341,11 +341,11 @@ export const content: Record<Locale, LocalizedContent> = {
     },
     privacy: {
       title: "Aviso de privacidad",
-      text: "Esta primera versión es una estructura provisional y debe revisarse antes de publicación.",
+      text: "Solicitamos solo lo necesario para responder. El aviso completo está pendiente de aprobación.",
       sections: [
-        { title: "Información recabada", text: "El formulario puede incluir nombre, email, teléfono, ubicación del inmueble y necesidades de servicio." },
+        { title: "Información recabada", text: "Solicitamos nombre de contacto, correo y tema. La nota breve es opcional. Cloudflare verifica los envíos automatizados." },
         { title: "Uso de información", text: "La información se usa solo para evaluar y responder solicitudes de servicio." },
-        { title: "Revisión legal pendiente", text: "Los términos finales de retención, contacto y cumplimiento legal deben proporcionarse antes del lanzamiento." },
+        { title: "Revisión legal pendiente", text: "No envíes planos, contraseñas, fotos o archivos confidenciales. Las residencias y hoteles requieren especial reserva. Para ejercer tus derechos ARCO escribe a miguel@enunpunto.com." },
       ],
     },
     pages: {
@@ -359,7 +359,7 @@ export const content: Record<Locale, LocalizedContent> = {
       serviceAreas: { title: "Zonas de servicio | ENUNPUNTO", description: "Zonas iniciales en Riviera Maya, Cancún, Playa del Carmen, Puerto Morelos, Tulum y Huatulco.", intro: "La cobertura inicial es específica y se evalúa según el alcance del proyecto." },
       about: { title: "Nosotros | ENUNPUNTO", description: "Acerca de ENUNPUNTO y su enfoque de cuidado de propiedades.", intro: "Presencia local para propietarios que necesitan claridad, cuidado y soporte técnico." },
       contact: { title: "Contacto | ENUNPUNTO", description: "Solicita una evaluación de propiedad con ENUNPUNTO.", intro: "Cuéntanos dónde está tu propiedad y qué tipo de apoyo necesitas." },
-      privacy: { title: "Privacidad | ENUNPUNTO", description: "Estructura de aviso de privacidad para ENUNPUNTO.", intro: "Estructura provisional pendiente de revisión legal final." },
+      privacy: { title: "Privacidad | ENUNPUNTO", description: "Tratamiento de datos de contacto de ENUNPUNTO.", intro: "Privacidad y contacto." },
     },
   },
 };

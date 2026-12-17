@@ -54,7 +54,7 @@ async function handle(req,env){
   const {name,email,project,message}=data;
   if(!await gate(env,JSON.stringify([email.trim().toLowerCase(),project,message.trim()]),1,600000))return reply(409);
   const topics=['WiFi','Automatización','Negocio','Cuidado residencial','Adultos mayores','Mantenimiento','Otro'];
-  const body=[name,email,topics[Number(project)-1],message].join('\n\n');
+  const body=[name,email,topics[Number(project)-1],message].filter(Boolean).join('\n\n');
   const encoded=btoa(String.fromCharCode(...new TextEncoder().encode(body))).match(/.{1,76}/g).join('\r\n');
   const from='contacto@enunpunto.com',to='fierroaragon@gmail.com';
   const raw=['From: ENUNPUNTO <'+from+'>','To: '+to,'Subject: Consulta ENUNPUNTO',

@@ -12,3 +12,9 @@ test('Se rechazan entradas inválidas, encabezados, inyecciones y destinos exter
     assert.equal(valid({...sample,...patch}),false);
   }
 });
+test('El mensaje es opcional y no admite más de 500 caracteres',()=>{
+  assert.equal(valid({...sample,message:''}),true);
+  assert.equal(valid({...sample,message:'a'.repeat(500)}),true);
+  assert.equal(valid({...sample,message:'a'.repeat(501)}),false);
+  assert.equal(valid({...sample,location:'private'}),false);
+});

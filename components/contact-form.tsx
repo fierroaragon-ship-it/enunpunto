@@ -6,15 +6,17 @@ import type { content } from "@/content/site-content";
 
 type FormCopy = (typeof content)["en"]["form"];
 
-const requiredFields = ["name", "email", "location", "service", "privacy"] as const;
+const requiredFields = ["name", "email", "service", "privacy"] as const;
 
 export function ContactForm({ copy }: { copy: FormCopy }) {
+  const [verify, setVerify] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
+    setStatus("idle");
     const element = event.currentTarget;
     const form = new FormData(event.currentTarget);
     const nextErrors: Record<string, string> = {};
@@ -32,14 +34,17 @@ export function ContactForm({ copy }: { copy: FormCopy }) {
     if (Object.keys(nextErrors).length) return;
 
     setStatus("sending");
-    const message = Array.from(form.entries())
-      .filter(([key,value]) => !["name","email","privacy","cf-turnstile-response"].includes(key) && value)
-      .map(([key,value]) => key + ": " + value).join("\n");
+    const message = [form.get("service"), form.get("message")].filter(Boolean).join("\n");
     try {
+      for (let i=0; i<60 && !new FormData(element).get("cf-turnstile-response"); i++) {
+        await new Promise(resolve => setTimeout(resolve,250));
+      }
+      const token = new FormData(element).get("cf-turnstile-response");
+      if (!token || !new FormData(element).has("privacy")) throw new Error();
       const response = await fetch("/api/contact", {
-        method:"POST", headers:{"Content-Type":"application/json"}, redirect:"error",
+        method:"POST", signal:AbortSignal.timeout(20000), headers:{"Content-Type":"application/json"}, redirect:"error",
         body:JSON.stringify({name:form.get("name"),email,project:"7",message,
-          consent:form.has("privacy"),token:form.get("cf-turnstile-response")})
+          consent:form.has("privacy"),token})
       });
       if (response.status !== 202) throw new Error();
       setStatus("success");
@@ -72,31 +77,6 @@ export function ContactForm({ copy }: { copy: FormCopy }) {
           {fieldError("email")}
         </label>
         <label>
-          {copy.labels.phone}
-          <input name="phone" maxLength={100} autoComplete="tel" />
-        </label>
-        <label>
-          {copy.labels.language}
-          <select name="language" defaultValue="">
-            <option value="" disabled>Select</option>
-            <option>English</option>
-            <option>Español</option>
-          </select>
-        </label>
-        <label>
-          {copy.labels.location}
-          <input name="location" maxLength={100} aria-invalid={Boolean(errors.location)} />
-          {fieldError("location")}
-        </label>
-        <label>
-          {copy.labels.type}
-          <input name="type" maxLength={100} />
-        </label>
-        <label>
-          {copy.labels.occupancy}
-          <input name="occupancy" maxLength={100} />
-        </label>
-        <label>
           {copy.labels.service}
           <select name="service" defaultValue="" aria-invalid={Boolean(errors.service)}>
             <option value="" disabled>Select</option>
@@ -106,23 +86,19 @@ export function ContactForm({ copy }: { copy: FormCopy }) {
           </select>
           {fieldError("service")}
         </label>
-        <label>
-          {copy.labels.contactMethod}
-          <input name="contactMethod" maxLength={100} />
-        </label>
       </div>
       <label>
         {copy.labels.message}
-        <textarea maxLength={750} name="message" rows={5} />
+        <textarea maxLength={420} name="message" rows={5} />
       </label>
       <label className="privacy-check">
-        <input name="privacy" type="checkbox" aria-invalid={Boolean(errors.privacy)} />
+        <input name="privacy" type="checkbox" onChange={() => setVerify(true)} aria-invalid={Boolean(errors.privacy)} />
         <span>{copy.privacy}</span>
       </label>
       {fieldError("privacy")}
       <a href="/aviso-de-privacidad" target="_blank" rel="noopener">Aviso de privacidad (ES)</a>
       <div className="cf-turnstile" data-sitekey="0x4AAAAAAGzKou1fm-QaRgVz" data-action="contact" data-size="flexible" data-appearance="interaction-only" />
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
+      {verify && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" />}
       {errors.send && <p role="alert">{errors.send}</p>}
       <button className="button" type="submit" disabled={status === "sending"}>
         {status === "sending" ? copy.sending : copy.submit}

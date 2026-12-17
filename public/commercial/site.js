@@ -69,6 +69,15 @@ if (form) {
   const submit = form.querySelector('button[type=submit]');
   const status = form.querySelector('[role="status"]');
   let draftUrl;
+  const consent = form.elements.consent;
+  consent.addEventListener('change', () => {
+    if (!consent.checked || document.querySelector('script[data-verification]')) return;
+    const script = document.createElement('script');
+    script.dataset.verification = 'true';
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.onerror = () => { status.textContent = form.dataset.error; script.remove(); };
+    document.head.append(script);
+  });
 
   function clearDraft() {
     if (draftUrl) URL.revokeObjectURL(draftUrl);
@@ -88,7 +97,7 @@ if (form) {
     });
   }
 
-  form.addEventListener('input', clearDraft);
+  form.addEventListener('input', event => { if (event.target.type !== 'hidden') clearDraft(); });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
@@ -100,12 +109,19 @@ if (form) {
     draftUrl = URL.createObjectURL(new Blob([draft], {type: 'text/plain;charset=utf-8'}));
     download.href = draftUrl;
     download.hidden = false;
-    const token = fields.get('cf-turnstile-response');
-    if (!token) { status.textContent = form.dataset.error; return; }
     submit.disabled = true;
+    status.textContent = '…';
+    let token;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      if (!consent.checked || !draftUrl) { submit.disabled = false; return; }
+      token = form.elements.namedItem('cf-turnstile-response')?.value;
+      if (token) break;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    if (!token) { status.textContent = form.dataset.error; submit.disabled = false; return; }
     try {
       const response = await fetch('/api/contact', {
-        method:'POST', headers:{'Content-Type':'application/json'}, redirect:'error',
+        method:'POST', signal:AbortSignal.timeout(20000), headers:{'Content-Type':'application/json'}, redirect:'error',
         body:JSON.stringify({name:fields.get('name'),email:fields.get('email'),
           project:form.elements.project.selectedOptions[0].dataset.topic,
           message:fields.get('message'),consent:fields.has('consent'),token})

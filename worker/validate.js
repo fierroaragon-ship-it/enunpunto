@@ -5,5 +5,5 @@ export function valid(d) {
     text(d.name,100) && !/[\r\n]/.test(d.name) &&
     text(d.email,254) && /^[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,63}$/i.test(d.email) &&
     typeof d.project==='string' && /^[1-7]$/.test(d.project) &&
-    text(d.message,1500) && text(d.token,2048) && !/\s/.test(d.token);
+    (d.message==='' || text(d.message,500)) && text(d.token,2048) && !/\s/.test(d.token);
 }

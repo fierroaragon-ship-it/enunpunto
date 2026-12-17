@@ -1,4 +1,4 @@
-import { contactCopy } from './contact-copy.mjs';
+import { contactCopy, optionalNote } from './contact-copy.mjs';
 import { copy } from './content.mjs';
 import { editorial, sections } from './editorial.mjs';
 import { homes, languages, pathForPage, careDestination } from './navigation.mjs';
@@ -224,10 +224,9 @@ function contact(lang,e,t,r,recipient,catalog) {
     <label>${t.fields[0]}<input name="name" autocomplete="name" maxlength="100" required></label>
     <label>${t.fields[1]}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label>${t.fields[2]}<select name="project">${projectOptions}</select></label>
-    <label>${t.fields[3]}<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
+    <label>${optionalNote[lang]}<textarea name="message" rows="5" maxlength="500"></textarea></label>
     <label class="consent"><input type="checkbox" name="consent" required><span>${contactCopy[lang][1]} <a class="privacy-link" href="/aviso-de-privacidad" target="_blank" rel="noopener" id="inquiry-privacy">${contactCopy[lang][2]}</a></span></label>
     <div class="cf-turnstile" data-sitekey="0x4AAAAAAGzKou1fm-QaRgVz" data-action="contact" data-appearance="interaction-only" data-size="flexible"></div>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <button class="button primary" type="submit" disabled>${contactCopy[lang][0]}</button>
     <p class="form-status" role="status"></p><div class="actions"><a class="button secondary" data-download hidden download="enunpunto.txt">${t.download}</a></div></form>
     </div></section>`;
