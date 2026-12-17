@@ -26,8 +26,8 @@ const manrope = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://enunpunto.com"),
   icons: {
-    icon: "/icons/favicon.png",
-    apple: "/icons/favicon.png",
+    icon: "/icons/favicon.png?v=2",
+    apple: "/icons/favicon.png?v=2",
   },
   manifest: "/manifest.webmanifest",
 };

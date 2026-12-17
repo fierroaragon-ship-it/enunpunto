@@ -42,7 +42,7 @@ const files = {
   '/images/editorial-home.jpg': 'image/jpeg',
   '/images/discreet-technology.jpg': 'image/jpeg',
   '/images/senior-safe-home.jpg': 'image/jpeg',
-  '/icons/favicon.svg': 'image/svg+xml'
+  '/icons/favicon.png': 'image/png'
 };
 for (const [path, type] of Object.entries(files)) {
   assets.set(path, [type, readFileSync(new URL(`../public${path}`, import.meta.url))]);

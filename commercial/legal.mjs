@@ -32,7 +32,7 @@ export function legalPage(slug,origin){
   const [title,sections]=documents[slug];
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,follow"><link rel="canonical" href="${origin}/${slug}">
-  <link rel="icon" href="/icons/favicon.svg"><title>${title} | ENUNPUNTO</title><link rel="stylesheet" href="/commercial/site.css"></head>
+  <link rel="icon" type="image/png" href="/icons/favicon.png?v=2"><link rel="apple-touch-icon" href="/icons/favicon.png?v=2"><title>${title} | ENUNPUNTO</title><link rel="stylesheet" href="/commercial/site.css"></head>
   <body><main class="wrap section legal"><a href="/">← ENUNPUNTO</a>
   <p class="eyebrow">Borrador para revisión · 17 de diciembre de 2026</p><h1>${title}</h1>
   ${sections.map(([heading,text])=>`<section><h2>${heading}</h2><p>${text}</p></section>`).join('')}

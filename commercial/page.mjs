@@ -327,7 +327,7 @@ export function render(lang, origin, recipient, page = 'home') {
         }
       }),
       publisher: { '@type':'Organization', name:'ENUNPUNTO', url: origin, logo: origin + '/brand/enunpunto-symbol-clean.png' }
-    })}</script>` : ''}<link rel="icon" href="/icons/favicon.svg"><link rel="stylesheet" href="/commercial/site.css">
+    })}</script>` : ''}<link rel="icon" type="image/png" href="/icons/favicon.png?v=2"><link rel="apple-touch-icon" href="/icons/favicon.png?v=2"><link rel="stylesheet" href="/commercial/site.css">
     <link rel="modulepreload" href="/commercial/mouse-click.js">
     <link rel="modulepreload" href="/commercial/sound.js">
     <script type="module" src="/commercial/site.js"></script></head><body>
