@@ -78,33 +78,38 @@ async function handle(req,env,ctx){
 }
 
 async function deliver(env,id){
+  const {results}=await env.DB.prepare("SELECT recipient FROM deliveries WHERE id=? AND state='pending'").bind(id).all();
+  await Promise.all(results.map(({recipient})=>sendOne(env,id,recipient)));
+}
+
+async function sendOne(env,id,to){
   const claim=await env.DB.prepare(`UPDATE deliveries SET state='sending',attempts=attempts+1,updated=unixepoch()
-    WHERE id=? AND state='pending' AND due<=unixepoch() RETURNING attempts`).bind(id).first();
+    WHERE id=? AND recipient=? AND state='pending' AND due<=unixepoch() RETURNING attempts`).bind(id,to).first();
   if(!claim)return;
   const {name,email,project,message,phone,callback,lang}=await env.DB.prepare('SELECT * FROM inquiries WHERE id=?').bind(id).first();
   const topics=['WiFi','Automatización','Negocio','Cuidado residencial','Adultos mayores','Mantenimiento','Otro'];
   const body=[name,email,topics[Number(project)-1],'Idioma: '+lang,phone,callback?'Solicita llamada':'',message].filter(Boolean).join('\n\n');
   const encoded=btoa(String.fromCharCode(...new TextEncoder().encode(body))).match(/.{1,76}/g).join('\r\n');
-  const from='contacto@enunpunto.com',to='fierroaragon@gmail.com';
+  const from='contacto@enunpunto.com';
   const raw=['From: ENUNPUNTO <'+from+'>','To: '+to,'Reply-To: '+email,'Subject: Consulta ENUNPUNTO',
-    'Date: '+new Date().toUTCString(),'Message-ID: <'+id+'@enunpunto.com>',
+    'Date: '+new Date().toUTCString(),'Message-ID: <'+id+'-'+to.split('@')[0]+'@enunpunto.com>',
     'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encoded,''].join('\r\n');
   try{
     await env.MAIL.send(new EmailMessage(from,to,raw));
   }catch{
     await env.DB.prepare(`UPDATE deliveries SET state=?,error='mail_failed',updated=unixepoch(),
-      due=unixepoch()+? WHERE id=? AND state='sending'`)
-      .bind(claim.attempts>=5?'failed':'pending',300*4**(claim.attempts-1),id).run();
+      due=unixepoch()+? WHERE id=? AND recipient=? AND state='sending'`)
+      .bind(claim.attempts>=5?'failed':'pending',300*4**(claim.attempts-1),id,to).run();
     return;
   }
-  await env.DB.prepare("UPDATE deliveries SET state='sent',updated=unixepoch() WHERE id=?").bind(id).run();
+  await env.DB.prepare("UPDATE deliveries SET state='sent',error=NULL,updated=unixepoch() WHERE id=? AND recipient=? AND state='sending'").bind(id,to).run();
 }
 export default {
   async fetch(req,env,ctx){try{return await handle(req,env,ctx)}catch{return reply(503)}},
   async scheduled(controller,env){
     // An interrupted send may already be accepted. Flag for review instead of resending blindly.
     await env.DB.prepare("UPDATE deliveries SET state='uncertain',error='interrupted' WHERE state='sending' AND updated<unixepoch()-900").run();
-    const {results}=await env.DB.prepare("SELECT id FROM deliveries WHERE state='pending' AND due<=unixepoch() ORDER BY due LIMIT 10").all();
-    for(const {id} of results)await deliver(env,id);
+    const {results}=await env.DB.prepare("SELECT id,recipient FROM deliveries WHERE state='pending' AND due<=unixepoch() ORDER BY due LIMIT 10").all();
+    await Promise.all(results.map(({id,recipient})=>sendOne(env,id,recipient)));
   }
 };

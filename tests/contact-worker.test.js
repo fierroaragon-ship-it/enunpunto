@@ -35,7 +35,7 @@ test('La verificación, la reserva y el límite se aplican antes del envío',asy
   const env={DB,TURNSTILE_SECRET:'test',MAIL:{send:m=>{
     assert.equal(DB.db.prepare('SELECT count(*) n FROM inquiries').get().n,1);
     sent.push(m);
-    if(sent.length===1)throw Error('offline');
+    if(m.to==='fierroomar@gmail.com' && sent.length<=2)throw Error('offline');
   }},LIMIT:{
     getByName(key){
       if(!gates.has(key)){
@@ -65,12 +65,19 @@ test('La verificación, la reserva y el límite se aplican antes del envío',asy
   assert.equal(await request(),202);
   for(let i=0;i<7;i++)assert.equal(await request(),409);
   assert.equal(await request(),429);
-  assert.equal(sent.length,1);
-  assert.equal(DB.db.prepare('SELECT state FROM deliveries').get().state,'pending');
+  const states=()=>DB.db.prepare('SELECT recipient,state,attempts,error FROM deliveries ORDER BY recipient').all()
+    .map(row=>Object.values(row));
+  assert.equal(sent.length,2);
+  assert.deepEqual(states(),[['fierroaragon@gmail.com','sent',1,null],['fierroomar@gmail.com','pending',1,'mail_failed']]);
   DB.db.exec('UPDATE deliveries SET due=0');
   await Promise.all([worker.scheduled({},env),worker.scheduled({},env)]);
-  assert.equal(sent.length,2);
-  assert.equal(DB.db.prepare('SELECT state FROM deliveries').get().state,'sent');
+  assert.equal(sent.length,3);
+  sent.sort((a,b)=>a.to.localeCompare(b.to));
+  assert.deepEqual(states(),[['fierroaragon@gmail.com','sent',1,null],['fierroomar@gmail.com','sent',2,null]]);
+  assert.equal(sent[2].to,'fierroomar@gmail.com');
+  const mid=m=>m.raw.match(/Message-ID: (.+)/)[1];
+  assert.notEqual(mid(sent[0]),mid(sent[1]));
+  assert.equal(mid(sent[1]),mid(sent[2]));
   assert.equal(DB.db.prepare('SELECT submissions FROM funnel').get().submissions,1);
   assert.match(sent[0].raw,/Reply-To: a@example.com/);
   assert.equal(sent[0].to,'fierroaragon@gmail.com');

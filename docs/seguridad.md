@@ -22,8 +22,11 @@ Para cambios en el servidor ejecutar desde main limpio tras las pruebas
 y LIMIT estén presentes y el secreto configurado. La ruta de producción
 requiere JSON, origen exacto, consentimiento, tipos y longitudes válidos y
 verificación Siteverify con hostname y acción. No se permite CORS externo.
-MAIL solo puede enviar al Gmail verificado de Miguel, también destino de
-miguel@enunpunto.com. Remitente fijo y Reply-To del cliente validado.
+MAIL permite únicamente fierroaragon@gmail.com y fierroomar@gmail.com.
+Cada solicitud nueva tiene dos entregas independientes con clave (id, recipient).
+Para migrar la versión 0abed54 aplicar una sola vez migrate-recipients.sql,
+publicar el Worker nuevo y después aplicar schema.sql para activar enqueue_omar.
+El historial anterior corresponde exclusivamente al primer destino. Remitente fijo y Reply-To del cliente validado.
 202 confirma persistencia en D1 enunpunto-contact. El trigger crea la entrega
 y suma saved en la misma transacción. El Worker intenta enviar de inmediato.
 Cada cinco minutos revisa pendientes, con hasta cinco intentos totales.

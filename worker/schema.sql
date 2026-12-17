@@ -6,8 +6,12 @@ CREATE TABLE IF NOT EXISTS inquiries(
 );
 CREATE INDEX IF NOT EXISTS recent ON inquiries(fingerprint,created);
 CREATE TABLE IF NOT EXISTS deliveries(
- id TEXT PRIMARY KEY REFERENCES inquiries(id),state TEXT DEFAULT 'pending',
- attempts INTEGER DEFAULT 0,due INTEGER DEFAULT(unixepoch()),updated INTEGER DEFAULT(unixepoch()),error TEXT
+ id TEXT NOT NULL REFERENCES inquiries(id),
+ recipient TEXT NOT NULL DEFAULT 'fierroaragon@gmail.com'
+   CHECK(recipient IN ('fierroaragon@gmail.com','fierroomar@gmail.com')),
+ state TEXT DEFAULT 'pending',
+ attempts INTEGER DEFAULT 0,due INTEGER DEFAULT(unixepoch()),updated INTEGER DEFAULT(unixepoch()),error TEXT,
+ PRIMARY KEY(id,recipient)
 );
 CREATE INDEX IF NOT EXISTS pending ON deliveries(state,due);
 CREATE TABLE IF NOT EXISTS metrics(
@@ -27,3 +31,6 @@ CREATE VIEW IF NOT EXISTS funnel AS
  sum(total*(event='whatsapp')) AS whatsapp,sum(total*(event='call')) AS calls,
  sum(total*(event='email')) AS emails
  FROM metrics GROUP BY day,lang,project;
+CREATE TRIGGER IF NOT EXISTS enqueue_omar AFTER INSERT ON inquiries BEGIN
+ INSERT INTO deliveries(id,recipient) VALUES(NEW.id,'fierroomar@gmail.com');
+END;

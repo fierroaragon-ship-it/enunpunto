@@ -6,7 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{"pattern":"enunpunto.com/api/contact","zone_id":"f021bc05215ce1508fecb553727b04fa"}],
-  "send_email": [{"name":"MAIL","destination_address":"fierroaragon@gmail.com"}],
+  "send_email": [{"name":"MAIL","allowed_destination_addresses":["fierroaragon@gmail.com","fierroomar@gmail.com"]}],
   "durable_objects":{"bindings":[{"name":"LIMIT","class_name":"Gate"}]},
   "migrations":[{"tag":"v1","new_sqlite_classes":["Gate"]}],
   "d1_databases":[{"binding":"DB","database_name":"enunpunto-contact","database_id":"16dc3ee8-ba34-48d3-a51d-6595617e861c"}],
