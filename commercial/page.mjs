@@ -61,29 +61,28 @@ function navLink(lang,page,key,text,className = '') {
 
 function header(lang,page,e,catalog) {
   const currentPath = pathForPage(lang,page);
-  const groupedLinks = prefix => catalog.map(({name,services},index) => `
-    <div class="service-menu-group" role="group" aria-labelledby="${prefix}-service-group-${index}">
-      <span id="${prefix}-service-group-${index}">${name}</span>
+  const groupedLinks = catalog.map(({services}) => `
+    <div class="service-menu-group">
       ${services.map(([,title,href]) => `<a href="${href}"${href === currentPath ? ' aria-current="page"' : ''}>${title}</a>`).join('')}
     </div>`).join('');
   const serviceCurrent = page === 'services' || page !== 'senior' && catalog.some(({services}) => services.some(service => service[2] === currentPath));
-  const nav = mobile => `${navLink(lang,page,'home',e.labels.home)}
+  const nav = `${navLink(lang,page,'home',e.labels.home)}
     <details class="service-menu${serviceCurrent ? ' is-current' : ''}">
       <summary>${e.titles[0]}</summary>
       <div class="dropdown service-dropdown">
         ${navLink(lang,page,'services',e.labels.services)}
-        ${groupedLinks(mobile ? 'mobile' : 'desktop')}
+        ${groupedLinks}
       </div>
     </details>
     ${navLink(lang,page,'senior',senior[lang].nav,'senior-link')}
     ${navLink(lang,page,'ecosystem',e.titles[5])}
     ${navLink(lang,page,'contact',e.titles[6],'header-contact')}`;
   return `<header class="masthead"><div class="wrap header-bar">${brand(lang)}
-    <nav class="desktop-nav" aria-label="${e.labels.nav}">${nav(false)}</nav>
+    <nav class="desktop-nav" aria-label="${e.labels.nav}">${nav}</nav>
     <div class="tools">
       <button class="sound round" type="button" aria-pressed="false" aria-label="${e.labels.sound}" title="${e.labels.sound}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute-mark" d="m16 9 5 6m0-6-5 6"/><path class="sound-wave" d="M16 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/></svg></button>
       <details class="languages"><summary class="round" aria-label="${e.labels.languages}">${lang.toUpperCase()}</summary><div class="dropdown">${languageLinks(lang,page)}</div></details>
-      <details class="mobile-nav"><summary class="round" aria-label="${e.labels.nav}"><i></i></summary><nav class="dropdown" aria-label="${e.labels.nav}">${nav(true)}</nav></details>
+      <details class="mobile-nav"><summary class="round" aria-label="${e.labels.nav}"><i></i></summary><nav class="dropdown" aria-label="${e.labels.nav}">${nav}</nav></details>
     </div></div></header>`;
 }
 
