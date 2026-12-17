@@ -280,7 +280,7 @@ export const content: Record<Locale, LocalizedContent> = {
       kicker: "UN PROCESO CLARO Y DOCUMENTADO",
       title: "Cómo funciona",
       steps: [
-        { title: "Evaluación", text: "Revisamos el inmueble, sus prioridades y condiciones actuales." },
+        { title: "Evaluación", text: "Revisamos tus prioridades y las condiciones actuales del inmueble." },
         { title: "Plan de atención", text: "Preparamos una propuesta clara según las necesidades reales." },
         { title: "Soporte continuo", text: "Realizamos el trabajo, documentamos avances y permanecemos disponibles." },
       ],

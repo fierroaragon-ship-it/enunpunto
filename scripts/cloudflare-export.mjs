@@ -63,8 +63,8 @@ const common = {
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Frame-Options':'DENY',
-  'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'Strict-Transport-Security':'max-age=86400'
+  'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()',
+  'Strict-Transport-Security':'max-age=31536000; includeSubDomains'
 };
 const blocks=['/*\n'+Object.entries(common).map(([k,v])=>'  '+k+': '+v).join('\n'),
   'https://enunpunto-a52.pages.dev/*\n  X-Robots-Tag: noindex'];
@@ -75,11 +75,11 @@ for(const path of new Set([...commercial,...entries.map(e=>e.path)])){
   const legacy=!commercial.includes(path);
   const challenge=html.includes('cf-turnstile')?' https://challenges.cloudflare.com':'';
   const csp=pageHeaders['Content-Security-Policy']
-    .replace("script-src 'self'", "script-src 'self' https://static.cloudflareinsights.com"+challenge+' '+hashes.join(' '))
-    .replace("connect-src 'none'", "connect-src 'self' https://cloudflareinsights.com"+challenge)
+    .replace("script-src 'self'", "script-src 'self'"+challenge+' '+hashes.join(' '))
+    .replace("connect-src 'none'", "connect-src 'self'"+challenge)
     .replace("style-src 'self'", "img-src 'self' data: blob:; frame-src 'self'"+challenge+"; style-src 'self'"+(legacy?" 'unsafe-inline'":""));
   if(csp.length>1900)throw new Error('CSP exceeds header limit for '+path);
-  blocks.push(path+'\n  Content-Security-Policy: '+csp+'\n  Cache-Control: no-cache');
+  blocks.push(path+'\n  Content-Security-Policy: '+csp+'\n  Cache-Control: public, no-cache, no-transform');
 }
 await writeFile(resolve(output,'_headers'),blocks.join('\n\n')+'\n');
 console.log(`Cloudflare export: ${entries.length} pages for ${origin}`);

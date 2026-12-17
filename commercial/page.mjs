@@ -243,10 +243,10 @@ function contact(lang,e,t,r,recipient,catalog) {
     </div></section>`;
 }
 
-function contactStrip(lang,e,page) {
+function contactStrip(lang,e,page,topic = serviceCta[page]?.topic) {
   const cta = serviceCta[page];
   if (cta) return `<section class="contact-strip contact-strip-service"><div class="wrap reveal">
-    <a class="button primary" href="${pathForPage(lang,'contact')}?project=${cta.topic}#inquiry">${cta[lang]}</a>
+    <a class="button primary" href="${pathForPage(lang,'contact')}?project=${topic}#inquiry">${cta[lang]}</a>
     </div></section>`;
   return `<section class="contact-strip"><div class="wrap reveal"><h2>${e.labels.talk}</h2>${action(lang,'contact',e.titles[6])}</div></section>`;
 }
@@ -277,8 +277,8 @@ function body(lang,page,e,t,r,recipient,catalog) {
     `<section id="residential-care" aria-labelledby="residential-care-title">
       <div class="wrap section page-content"><h2 id="residential-care-title">${e.titles[3]}</h2><p>${e.summaries[3]}</p>
       ${detailGrid(e.details[3].slice(0,1),'h3')}
-      <div class="senior-links"><a href="#senior-options">${senior[lang].related}</a></div></div>${careExperience(r,`<a class="button primary" href="${pathForPage(lang,'contact')}?project=6#inquiry">${e.labels.talk}</a>`)}
-    </section>` + contactStrip(lang,e,'care');
+      <div class="senior-links"><a href="#senior-options">${senior[lang].related}</a></div></div>${careExperience(r,`<a class="button primary" href="${pathForPage(lang,'contact')}?project=5#inquiry">${e.labels.talk}</a>`)}
+    </section>` + contactStrip(lang,e,'care',5);
   if (page === 'ecosystem') return hero + ecosystem(e) + contactStrip(lang,e,page);
   if (page === 'services') return hero + servicesDirectory(catalog,e) + contactStrip(lang,e,page);
   const additions = {
@@ -302,7 +302,7 @@ export function render(lang, origin, recipient, page = 'home') {
     `<link rel="canonical" href="${origin}${path}">`,
     ...Object.keys(languages).map(key => `<link rel="alternate" hreflang="${key}" href="${origin}${pathForPage(key,page)}">`),
     `<link rel="alternate" hreflang="x-default" href="${origin}${pathForPage('es',page)}">`,
-    `<meta property="og:url" content="${origin}${path}"><meta property="og:image" content="${origin}${photoPath(page) ?? photoPath('home')}">`
+    `<meta property="og:url" content="${origin}${path}"><meta property="og:image" content="${origin}${page === 'contact' ? '/images/property-service.jpg' : photoPath(page) ?? photoPath('home')}">`
   ].join('\n') : '<meta name="robots" content="noindex">';
   const html = `<!doctype html><html lang="${lang}" data-page="${page}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071323">

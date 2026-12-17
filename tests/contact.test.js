@@ -42,5 +42,6 @@ for (const lang of ['es','en','de','ru']) test('Canales y preselección en '+lan
     assert.ok(!html.includes('href="'+target+'"'));
     assert.ok(html.includes(target+'?project='+topic+'#inquiry'));
   }
-  for(const topic of [4,6])assert.ok(page('senior').includes('?project='+topic+'#inquiry'));
+  const links = [...page('senior').matchAll(/href="[^"]*\?project=(\d+)#inquiry"/g)];
+  assert.ok(links.length >= 6 && links.every(link => link[1] === '5'));
 });

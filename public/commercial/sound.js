@@ -22,7 +22,7 @@ export function bindSound(motion) {
   const replay = document.querySelector('[data-intro-replay]');
   const Context = window.AudioContext || window.webkitAudioContext;
   const home = document.documentElement.dataset.page === 'home';
-  let enabled = true;
+  let enabled = false;
   let audio;
   let output;
   let openingOutput;
@@ -37,7 +37,7 @@ export function bindSound(motion) {
   let navigating = false;
 
   try {
-    enabled = localStorage.getItem(preferenceKey) !== 'off';
+    enabled = localStorage.getItem(preferenceKey) === 'on';
   } catch {
     // The preference still works in memory.
   }
@@ -45,7 +45,7 @@ export function bindSound(motion) {
   replay.hidden = false;
 
   function available() {
-    return enabled && !motion.matches && Boolean(Context);
+    return enabled && Boolean(Context);
   }
 
   function initialize() {
@@ -207,7 +207,10 @@ export function bindSound(motion) {
       // The preference remains available for this page.
     }
     updateMute();
-    if (enabled) gestureResume = unlock();
+    if (enabled) {
+      gestureResume = unlock();
+      void gestureResume.then(ready => { if (ready) void interactionClick(); });
+    }
   });
 
   replay.addEventListener('click', event => {

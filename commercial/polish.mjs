@@ -36,7 +36,7 @@ export const serviceCta = {
   care: { topic: 4, es: 'Solicitar una consulta', en: 'Request a consultation', de: 'Beratung anfragen', ru: 'Запросить консультацию' },
   senior: { topic: 5, es: 'Conoce las opciones de asistencia', en: 'Explore assistance options', de: 'Unterstützungsmöglichkeiten kennenlernen', ru: 'Узнать о вариантах поддержки' },
   business: { topic: 3, es: 'Evaluemos tu infraestructura', en: 'Let’s assess your infrastructure', de: 'Prüfen wir Ihre Infrastruktur', ru: 'Оценим вашу инфраструктуру' },
-  ecosystem: { topic: 7, es: 'Conoce nuestras soluciones', en: 'Explore our solutions', de: 'Unsere Lösungen kennenlernen', ru: 'Познакомиться с нашими решениями' }
+  ecosystem: { topic: 7, es: 'Pedir una demostración', en: 'Request a demo', de: 'Demo anfragen', ru: 'Запросить демонстрацию' }
 };
 
 export function opening() {

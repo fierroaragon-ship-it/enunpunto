@@ -47,23 +47,18 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
   const observer = new IntersectionObserver((entries) => {
     for (const {isIntersecting, target} of entries) {
       if (!isIntersecting) continue;
-      target.classList.remove('is-pending');
+      target.classList.add('is-revealing');
       observer.unobserve(target);
     }
   });
   for (const element of document.querySelectorAll('.reveal')) {
     if (element.getBoundingClientRect().top < innerHeight) continue;
-    element.classList.add('is-pending');
     observer.observe(element);
   }
 }
 
 if (document.documentElement.dataset.page === 'senior') {
   const syncTopic = () => {
-    const topic = location.hash === '#maintenance-support' ? 6 : location.hash === '#residential-care' ? 4 : 5;
-    for (const link of document.querySelectorAll('header a[href*="?project="],footer a[href*="?project="]')) {
-      link.search = '?project=' + topic;
-    }
     for (const link of document.querySelectorAll('a[hreflang]')) link.hash = location.hash;
   };
   syncTopic();
@@ -174,6 +169,10 @@ if (form) {
       status.textContent = response.status === 202 ? form.dataset.ok :
         response.status === 409 ? form.dataset.duplicate : response.status === 429 ? form.dataset.limit : form.dataset.error;
       if (response.status === 202) {
+        // The Worker returns 202 only after INSERT ... RETURNING id in D1.
+        try {
+          Promise.resolve(window.zaraz?.track?.('generate_lead')).catch(() => {});
+        } catch { /* Analytics must never interrupt the receipt. */ }
         download.hidden=false;
         const service=selected();
         form.reset();
