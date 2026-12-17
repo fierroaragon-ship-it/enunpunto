@@ -82,7 +82,7 @@ export function bindSound(motion) {
   }
 
   function prime() {
-    // Ask again inside the gesture even when the autoplay request is still pending.
+    // Resume inside the trusted gesture, never during page load.
     gestureResume = unlock();
     void gestureResume.then(allowed => {
       if (allowed) tryInitialOpening();
@@ -100,10 +100,9 @@ export function bindSound(motion) {
 
   async function interactionClick() {
     if (!available()) return;
-    const clicked = performance.now();
     if (audio?.state !== 'running' && !await (gestureResume ?? unlock())) return;
     const buffer = recording ?? await decoding;
-    if (buffer && performance.now() - clicked <= interactionWindow && available() && audio.state === 'running') {
+    if (buffer && !document.hidden && available() && audio.state === 'running') {
       play(buffer, audio.currentTime);
     }
   }
@@ -139,8 +138,7 @@ export function bindSound(motion) {
     const clock = mark.getAnimations?.().find(animation => animation.animationName === 'intro-clock');
     if (!replay && (!clock || clock === scheduledIntro || clock.playState === 'finished')) return false;
     const elapsed = (clock?.currentTime ?? (replay ? performance.now()-replayStart : 0)) / 1000;
-    if (replay && elapsed > openingCues[0][0]) return false;
-    const cues = replay ? openingCues : openingCues.filter(([time]) => time >= elapsed - .04);
+    const cues = openingCues.filter(([time]) => time >= elapsed - .04);
     if (!cues.length) return false;
     scheduledIntro = clock;
     cancelOpening();
@@ -209,14 +207,22 @@ export function bindSound(motion) {
     updateMute();
     if (enabled) {
       gestureResume = unlock();
-      void gestureResume.then(ready => { if (ready) void interactionClick(); });
+      void interactionClick();
+      if (home && !motion.matches && !curtain.classList.contains('is-replaying')) {
+        // The silent opening may have finished before the visitor enabled audio.
+        replayOpening(gestureResume);
+      }
     }
   });
 
   replay.addEventListener('click', event => {
     if (!event.isTrusted || motion.matches || curtain.classList.contains('is-replaying')) return;
-    // Resume only on the trusted click. The first cue leaves time for Safari to resume.
-    const authorization = unlock();
+    gestureResume = unlock();
+    void interactionClick();
+    replayOpening(gestureResume);
+  });
+
+  function replayOpening(authorization) {
     curtain.classList.add('intro-reset');
     void curtain.offsetWidth;
     curtain.classList.remove('intro-reset');
@@ -227,7 +233,7 @@ export function bindSound(motion) {
     void authorization.then(allowed => {
       if (allowed && replayTimer === timer && curtain.classList.contains('is-replaying')) openingSound(started);
     });
-  });
+  }
   function endReplay() {
     clearTimeout(replayTimer);
     curtain.classList.remove('is-replaying');
@@ -244,18 +250,13 @@ export function bindSound(motion) {
   mark.addEventListener('animationstart', event => {
     if (event.target === mark && event.animationName === 'intro-clock') tryInitialOpening();
   });
-  if (available()) {
-    void unlock().then(allowed => {
-      if (allowed) tryInitialOpening();
-    });
-  }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelOpening(); });
 
   function primeFromGesture(event) {
     if (!event.isTrusted || (event.type === 'pointerdown' && event.pointerType !== 'mouse')) return;
     if (event.target.closest?.('[data-intro-replay], .sound')) return;
-    if (audio?.state !== 'running') prime();
+    if (available() && audio?.state !== 'running') prime();
   }
 
   for (const type of ['pointerdown','pointerup','touchend','keydown','click']) {
@@ -273,7 +274,7 @@ export function bindSound(motion) {
     if (!control.matches('a[href]') || control.target || control.hasAttribute('download') ||
       event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const url = new URL(control.href);
-    if (url.origin !== location.origin || url.pathname === location.pathname && url.search === location.search) return;
+    if (url.origin !== location.origin || (url.hash || location.hash) && url.pathname === location.pathname && url.search === location.search) return;
     event.preventDefault();
     navigating = true;
     setTimeout(() => location.assign(url.href), interactionWindow);
