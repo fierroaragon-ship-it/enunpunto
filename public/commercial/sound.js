@@ -22,7 +22,7 @@ export function bindSound(motion) {
   const replay = document.querySelector('[data-intro-replay]');
   const Context = window.AudioContext || window.webkitAudioContext;
   const home = document.documentElement.dataset.page === 'home';
-  let enabled = false;
+  let enabled = true;
   let audio;
   let output;
   let openingOutput;
@@ -37,7 +37,7 @@ export function bindSound(motion) {
   let navigating = false;
 
   try {
-    enabled = localStorage.getItem(preferenceKey) === 'on';
+    enabled = localStorage.getItem(preferenceKey) !== 'off';
   } catch {
     // The preference still works in memory.
   }
@@ -136,8 +136,9 @@ export function bindSound(motion) {
     const replay = replayStart !== undefined;
     if (!available() || audio?.state !== 'running' || document.hidden) return false;
     const clock = mark.getAnimations?.().find(animation => animation.animationName === 'intro-clock');
-    if (!replay && (!clock || clock === scheduledIntro || clock.playState === 'finished')) return false;
-    const elapsed = (clock?.currentTime ?? (replay ? performance.now()-replayStart : 0)) / 1000;
+    if (!replay && (!clock || clock === scheduledIntro)) return false;
+    // The first gesture can arrive after the silent animation has ended.
+    const elapsed = replay ? (clock?.currentTime ?? performance.now()-replayStart) / 1000 : 0;
     const cues = openingCues.filter(([time]) => time >= elapsed - .04);
     if (!cues.length) return false;
     scheduledIntro = clock;
@@ -240,7 +241,7 @@ export function bindSound(motion) {
     cancelOpening();
   }
   mark.addEventListener('animationend', event => {
-    if (event.target === mark && event.animationName === 'intro-clock') endReplay();
+    if (replayTimer && event.target === mark && event.animationName === 'intro-clock') endReplay();
   });
   motion.addEventListener('change', () => {
     updateMute();
