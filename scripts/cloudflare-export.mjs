@@ -69,7 +69,10 @@ const common = {
 const blocks=['/*\n'+Object.entries(common).map(([k,v])=>'  '+k+': '+v).join('\n'),
   'https://enunpunto-a52.pages.dev/*\n  X-Robots-Tag: noindex'];
 for(const path of new Set([...commercial,...entries.map(e=>e.path)])){
-  const html=await readFile(resolve(output,path==='/'?'index.html':'.'+path+'.html'),'utf8');
+  const file=resolve(output,path==='/'?'index.html':'.'+path+'.html');
+  const html=await readFile(file,'utf8');
+  // Change the old HTML ETag once so cached clients also receive the new policy.
+  await writeFile(file,html+'\n');
   const hashes=Array.from(html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g),
     m=>!m[1]?"":"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
   const legacy=!commercial.includes(path);
@@ -79,7 +82,8 @@ for(const path of new Set([...commercial,...entries.map(e=>e.path)])){
     .replace("connect-src 'none'", "connect-src 'self'"+challenge)
     .replace("style-src 'self'", "img-src 'self' data: blob:; frame-src 'self'"+challenge+"; style-src 'self'"+(legacy?" 'unsafe-inline'":""));
   if(csp.length>1900)throw new Error('CSP exceeds header limit for '+path);
-  blocks.push(path+'\n  Content-Security-Policy: '+csp+'\n  Cache-Control: public, no-cache, no-transform');
+  // Zaraz injects a per-response nonce. A 304 can leave cached HTML with a different CSP.
+  blocks.push(path+'\n  Content-Security-Policy: '+csp+'\n  Cache-Control: no-store, no-transform');
 }
 await writeFile(resolve(output,'_headers'),blocks.join('\n\n')+'\n');
 console.log(`Cloudflare export: ${entries.length} pages for ${origin}`);
